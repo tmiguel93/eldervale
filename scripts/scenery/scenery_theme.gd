@@ -13,6 +13,9 @@ const SURVIVAL: String = "res://assets/third_party/quaternius_survival/"
 const DUNGEON: String = "res://assets/third_party/kaykit_dungeon_remastered/"
 const HALLOWEEN: String = "res://assets/third_party/kaykit_halloween_bits/"
 
+## E8.5: regra de scatter pode ter `"noise": {freq, threshold, octaves?, type?, invert?, salt?}` (esquema e semantica em SceneryNoise):
+## so aceita pontos onde o ruido deterministico > limiar, formando aglomerados e clareiras. Sem o bloco, o comportamento e o de antes.
+
 ## Pacotes de assets usados pelo E8.2 (o preset do cliente deixa de exclui-los; ver docs/E8_SCENERY.md).
 const PACKAGES: PackedStringArray = ["quaternius_nature", "quaternius_medieval_village", "quaternius_survival", "kaykit_dungeon_remastered", "kaykit_halloween_bits"]
 
@@ -109,10 +112,10 @@ static func _hub() -> Dictionary:
 		],
 		"scatter": [
 			{"id": "grass", "assets": _n(["Grass", "Grass_2", "Grass_Short"]), "count": 520, "region": "inside", "inset": 1.2, "height": [0.55, 0.95], "min_dist": 0.7, "cls": "flat", "shadow": false},
-			{"id": "flowers", "assets": _n(["Flowers", "Plant_1", "Plant_3"]), "count": 70, "region": "inside", "inset": 1.5, "height": [0.30, 0.5], "min_dist": 1.5, "cls": "flat", "shadow": false},
+			{"id": "flowers", "assets": _n(["Flowers", "Plant_1", "Plant_3"]), "count": 70, "region": "inside", "inset": 1.5, "height": [0.30, 0.5], "min_dist": 1.5, "cls": "flat", "shadow": false, "noise": {"freq": 0.09, "threshold": 0.45}},
 			{"id": "pebbles", "assets": _n(["Rock_1", "Rock_2", "Rock_5", "Rock_6"]), "count": 46, "region": "inside", "inset": 1.5, "height": [0.22, 0.5], "min_dist": 2.0, "cls": "flat", "shadow": true},
 			{"id": "path_rocks", "assets": _n(["Rock_3", "Rock_4", "Rock_7"]), "count": 40, "region": "path_edge", "height": [0.2, 0.42], "min_dist": 1.6, "cls": "flat", "shadow": true},
-			{"id": "forest", "assets": _pines(1, 5), "count": 520, "region": "outer", "outer_margin": 40.0, "height": [5.5, 9.0], "min_dist": 3.0, "cls": "tall", "shadow": true},
+			{"id": "forest", "assets": _pines(1, 5), "count": 520, "region": "outer", "outer_margin": 40.0, "height": [5.5, 9.0], "min_dist": 3.0, "cls": "tall", "shadow": true, "noise": {"freq": 0.04, "threshold": 0.30}},
 			{"id": "birch", "assets": _n(["BirchTree_Snow_1", "BirchTree_Snow_2", "BirchTree_Snow_3"]), "count": 60, "region": "outer", "outer_margin": 40.0, "height": [4.5, 6.5], "min_dist": 4.0, "cls": "tall", "shadow": true},
 			{"id": "backdrop_houses", "assets": [VILLAGE + "House_1.glb", VILLAGE + "House_2.glb", VILLAGE + "House_3.glb", VILLAGE + "House_4.glb", VILLAGE + "Inn.glb", VILLAGE + "Stable.glb", VILLAGE + "Mill.glb", VILLAGE + "Sawmill.glb", VILLAGE + "Blacksmith.glb"], "count": 26, "region": "outer", "outer_margin": 26.0, "outer_near": 3.0, "height": [4.2, 6.0], "min_dist": 9.0, "cls": "tall", "shadow": true, "face_center": true},
 			{"id": "outer_rocks", "assets": _n(["Rock_Moss_1", "Rock_Moss_2", "Rock_Moss_3", "Rock_4", "Rock_5"]), "count": 80, "region": "outer", "outer_margin": 38.0, "outer_near": 1.0, "height": [0.7, 1.8], "min_dist": 3.0, "cls": "low", "shadow": true},
@@ -179,11 +182,11 @@ static func _wild() -> Dictionary:
 			{"id": "grass", "assets": _n(["Grass", "Grass_2", "Grass_Short", "Plant_5"]), "count": 700, "region": "inside", "inset": 1.2, "height": [0.55, 1.0], "min_dist": 0.7, "cls": "flat", "shadow": false},
 			{"id": "ferns", "assets": _n(["Plant_1", "Plant_2", "Plant_3", "Plant_4"]), "count": 170, "region": "inside", "inset": 1.2, "height": [0.4, 0.8], "min_dist": 1.2, "cls": "flat", "shadow": false},
 			{"id": "pebbles", "assets": _n(["Rock_Moss_2", "Rock_Moss_4", "Rock_5", "Rock_6"]), "count": 70, "region": "inside", "inset": 1.5, "height": [0.25, 0.6], "min_dist": 2.0, "cls": "flat", "shadow": true},
-			{"id": "stumps", "assets": _n(["TreeStump_Moss", "TreeStump", "WoodLog"]), "count": 26, "region": "inside", "inset": 2.0, "height": [0.45, 0.7], "min_dist": 5.0, "cls": "flat", "shadow": true},
+			{"id": "stumps", "assets": _n(["TreeStump_Moss", "TreeStump", "WoodLog"]), "count": 26, "region": "inside", "inset": 2.0, "height": [0.45, 0.7], "min_dist": 5.0, "cls": "flat", "shadow": true, "noise": {"freq": 0.07, "threshold": 0.40}},
 			{"id": "path_rocks", "assets": _n(["Rock_Moss_2", "Rock_Moss_4", "Rock_3"]), "count": 70, "region": "path_edge", "height": [0.2, 0.45], "min_dist": 1.6, "cls": "flat", "shadow": true},
-			{"id": "forest", "assets": _pines(1, 5) + _pines(1, 3, true), "count": 640, "region": "outer", "outer_margin": 42.0, "height": [6.0, 10.5], "min_dist": 2.6, "cls": "tall", "shadow": true},
-			{"id": "dead_trees", "assets": _n(["CommonTree_Dead_1", "CommonTree_Dead_2", "CommonTree_Dead_3", "BirchTree_Dead_Snow_1"]), "count": 70, "region": "outer", "outer_margin": 38.0, "height": [4.5, 6.5], "min_dist": 4.0, "cls": "tall", "shadow": true},
-			{"id": "outer_rocks", "assets": _n(["Rock_Moss_1", "Rock_Moss_3", "Rock_Moss_4", "Rock_Snow_1", "Rock_Snow_4"]), "count": 100, "region": "outer", "outer_margin": 40.0, "outer_near": 1.0, "height": [0.9, 2.4], "min_dist": 3.0, "cls": "low", "shadow": true},
+			{"id": "forest", "assets": _pines(1, 5) + _pines(1, 3, true), "count": 640, "region": "outer", "outer_margin": 42.0, "height": [6.0, 10.5], "min_dist": 2.6, "cls": "tall", "shadow": true, "noise": {"freq": 0.045, "threshold": 0.35}},
+			{"id": "dead_trees", "assets": _n(["CommonTree_Dead_1", "CommonTree_Dead_2", "CommonTree_Dead_3", "BirchTree_Dead_Snow_1"]), "count": 70, "region": "outer", "outer_margin": 38.0, "height": [4.5, 6.5], "min_dist": 4.0, "cls": "tall", "shadow": true, "noise": {"freq": 0.06, "threshold": 0.45}},
+			{"id": "outer_rocks", "assets": _n(["Rock_Moss_1", "Rock_Moss_3", "Rock_Moss_4", "Rock_Snow_1", "Rock_Snow_4"]), "count": 100, "region": "outer", "outer_margin": 40.0, "outer_near": 1.0, "height": [0.9, 2.4], "min_dist": 3.0, "cls": "low", "shadow": true, "noise": {"freq": 0.05, "threshold": 0.42}},
 			{"id": "outer_bushes", "assets": _n(["Bush_1", "Bush_2", "Plant_2", "Plant_4", "Plant_5"]), "count": 180, "region": "outer", "outer_margin": 36.0, "outer_near": 1.0, "height": [0.8, 1.6], "min_dist": 1.4, "cls": "low", "shadow": false},
 			{"id": "young_trees", "assets": _pines(1, 5) + _pines(1, 2, true), "count": 150, "region": "outer", "outer_margin": 18.0, "outer_near": 1.5, "height": [2.6, 4.2], "min_dist": 2.2, "cls": "tall", "shadow": true},
 			{"id": "edge_fill", "assets": _n(["Bush_1", "Bush_2", "Plant_2", "Plant_4", "Rock_Moss_1", "Rock_Moss_3", "WoodLog", "TreeStump_Moss"]), "count": 300, "region": "outer", "outer_margin": 14.0, "outer_near": 0.9, "height": [0.6, 1.6], "min_dist": 1.1, "cls": "low", "shadow": true},

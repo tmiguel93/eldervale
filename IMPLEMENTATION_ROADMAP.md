@@ -295,6 +295,7 @@ Trocar os placeholders de primitivas por apresentação 3D estilizada com tema R
 - [x] E8.2: cenário nórdico (vila, floresta, ruínas), iluminação semi-realista, sombras, névoa, pós-processamento (ver `docs/E8_SCENERY.md`; SSAO/névoa volumétrica do Forward+ não verificados visualmente).
 - [x] E8.3: VFX de ataques, magias, projéteis, impactos e telégrafos (eventos cosméticos aditivos) + classe dos aliados remotos no snapshot (ver `docs/E8_VFX.md`, DEC-0038; evidências em `docs/img/e8_3_*.png`; sem GPU real, só Compatibility/GL por software).
 - [x] E8.4: tema de UI nórdico, fontes, ícones game-icons, animações/efeitos, créditos e opções in-game, barra do chefe só perto/na zona (ver `docs/E8_UI.md`, DEC-0039; evidências em `docs/img/e8_4_*.png`; só Compatibility/GL por software; sem barras de mana/stamina/XP: o protocolo não as envia).
+- [x] E8.6: stack open source avaliada (11 repositórios): ruído no cenário, auditoria de LOD, spikes de Jolt e navmesh, referência de API e agentes de revisão (ver `docs/E8_OSS_STACK.md`, DEC-0040; Terrain3D/Effekseer adiados).
 - [ ] E8.5: áudio básico (se houver assets livres), tour de screenshots, gate de arte.
 
 ### Critérios de aceite

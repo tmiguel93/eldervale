@@ -58,3 +58,15 @@ set ELDERVALE_INTERNAL_SECRET=...            (cofre; igual a GAME_SESSION_INTERN
 EldervaleServer.console.exe --port 24565 --log-format json --log-level info --health-file health.json --max-conns-per-ip 6
 ```
 Em modo dev local: `--dev-mode 1` (ver `docs/E4_GODOT_SERVER.md`).
+
+## Experimento: Jolt Physics no lugar do GodotPhysics (spike E8.5, NAO ativado)
+O Godot 4.7.2 embute o Jolt, mas o projeto continua no motor de fisica padrao (`physics/3d/physics_engine` ausente = `DEFAULT` = GodotPhysics3D). **O Godot 4.7.2 nao tem a flag `--physics-engine`** (nao aparece em `--help`; passar `--physics-engine "Jolt Physics"` e ignorado e a fisica continua a mesma: medido, resultados identicos ao padrao). Para experimentar sem tocar em `project.godot`:
+1. Crie `override.cfg` na raiz do projeto (ao lado de `project.godot`) com
+   ```
+   [physics]
+
+   3d/physics_engine="Jolt Physics"
+   ```
+2. Rode normalmente (testes, servidor, tours). Cliente e servidor devem usar o MESMO motor. Prova de que ativou: `ProjectSettings.get_setting("physics/3d/physics_engine") == "Jolt Physics"` e `ClassDB.class_exists("JoltPhysicsServer3D")` vira `true`.
+3. Volte apagando/renomeando o `override.cfg` (**nao versione**). Para adotar de vez, a mudanca correta e a configuracao em Project Settings > Physics > 3D > Physics Engine (grava em `project.godot`), alem de re-medir e revisar os exports (um `override.cfg` nao entra no `.pck`).
+Medicoes e diferencas observadas: ver `docs/E8_NOISE_LOD.md` (secao Spike Jolt).

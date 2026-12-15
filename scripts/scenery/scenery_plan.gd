@@ -2,6 +2,7 @@ class_name SceneryPlan
 extends RefCounted
 ## E8.2: espalhamento DETERMINISTICO do cenario de uma zona. Puro: nao carrega arte, nao cria nos, nao toca fisica, nao usa
 ## aleatoriedade global (RandomNumberGenerator com seed = FNV-1a de "zona|regra"). Mesma zona + mesma densidade = mesma lista.
+## E8.5: regra de scatter pode declarar `noise` (ver SceneryNoise): so aceita pontos onde o campo > limiar (aglomerados/clareiras).
 ## A densidade so FILTRA por `rank` (sorteado sempre): Baixa e subconjunto de Media, que e subconjunto de Alta.
 ## Cada colocacao: {rule, kind(scatter|perimeter|feature), asset, pos:Vector3, yaw:float(rad), height:float(m), cls(flat|low|tall),
 ##   shadow:bool, rank:float [0,1), elev:float, light:Dictionary(so feature)}.
@@ -253,6 +254,7 @@ static func _scatter(zone: ZoneDef, rect: Rect2, theme: Dictionary, rule: Dictio
 	var center: Vector2 = rect.get_center()
 	var paths: Array[Rect2] = ex["paths"] as Array[Rect2]
 	var den: Dictionary = theme.get("den", {})
+	var nf: SceneryNoise = _noise_field(zone, rule)
 	var tries: int = want * MAX_TRIES_PER_ITEM
 	while out.size() < want and tries > 0:
 		tries -= 1
@@ -297,6 +299,9 @@ static func _scatter(zone: ZoneDef, rect: Rect2, theme: Dictionary, rule: Dictio
 		var rank: float = rng.randf()
 		if not ok:
 			continue
+		# E8.5: modulacao opcional por ruido (aglomerados/clareiras). Vem DEPOIS de todos os sorteios: regra sem `noise` e identica a antes.
+		if nf != null and not nf.accepts(p.x, p.y):
+			continue
 		if region == "outer" and cls != "flat" and casts_view_shadow_on(rect, p, h, h * 0.18):
 			continue
 		if grid.too_close(p, min_dist):
@@ -308,6 +313,27 @@ static func _scatter(zone: ZoneDef, rect: Rect2, theme: Dictionary, rule: Dictio
 		out.append({"rule": String(rule["id"]), "kind": "scatter", "asset": asset, "pos": Vector3(p.x, 0.0, p.y), "yaw": yaw, "height": h,
 			"cls": cls, "shadow": bool(rule.get("shadow", true)), "rank": rank, "elev": 0.0, "flat_tile": bool(rule.get("flat_tile", false))})
 	return out
+
+
+## Campo de ruido da regra (E8.5) ou null se ela nao declara `noise`. Bloco invalido = aviso e regra sem modulacao (nunca quebra o jogo);
+## o esquema e verificado de forma estrita por SceneryNoise.validate (testes e `validate_theme`).
+static func _noise_field(zone: ZoneDef, rule: Dictionary) -> SceneryNoise:
+	if not rule.has("noise"):
+		return null
+	var nf: SceneryNoise = SceneryNoise.make(zone.id, String(rule["id"]), rule["noise"] as Dictionary if typeof(rule["noise"]) == TYPE_DICTIONARY else {})
+	if nf == null:
+		push_warning("SceneryPlan: bloco noise invalido na regra '%s' (%s): ignorado" % [String(rule["id"]), "; ".join(SceneryNoise.validate(rule["noise"]))])
+	return nf
+
+
+## Erros de esquema de todos os blocos `noise` de um tema ([] = valido).
+static func validate_theme(theme: Dictionary) -> PackedStringArray:
+	var errs: PackedStringArray = PackedStringArray()
+	for rule: Dictionary in theme.get("scatter", []):
+		if rule.has("noise"):
+			for e: String in SceneryNoise.validate(rule["noise"]):
+				errs.append("%s: %s" % [String(rule.get("id", "?")), e])
+	return errs
 
 
 static func _on_any_path(p: Vector2, paths: Array[Rect2]) -> bool:

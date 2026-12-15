@@ -19,6 +19,7 @@ import { buildQuestCatalog } from "./gen_quests_catalog.mjs";
 import { checkVisualJson, checkVisualTres } from "./visual_check.mjs";
 import { checkVfx } from "./vfx_check.mjs";
 import { checkIcons } from "./icons_check.mjs";
+import { checkImports } from "./import_audit.mjs";
 import { VISUAL_KEYS } from "./gen_classes_catalog.mjs";
 import { parseTres, validateAffixes, validateRarities, validateUniques } from "./gen_items_catalog.mjs";
 
@@ -347,6 +348,7 @@ export function validateContent(root = DEFAULT_ROOT, opts = {}) {
   }
   Object.assign(stats, Object.fromEntries(Object.entries(checkVfx(root, err)).map(([k, v]) => [`vfx_${k}`, v]))); // E8.3
   Object.assign(stats, Object.fromEntries(Object.entries(checkIcons(root, err)).map(([k, v]) => [`ui_${k}`, v]))); // E8.4
+  Object.assign(stats, Object.fromEntries(Object.entries(checkImports(root, err)).map(([k, v]) => [`import_${k}`, v]))); // E8.5: LOD/shadow mesh dos .import
   return { errors: [...new Set(errors)], stats };
 }
 
