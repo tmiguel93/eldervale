@@ -1,4 +1,4 @@
-# Eldervale Native — fatia vertical 0 (motor C++)
+# Eldervale Native — fatia vertical 0 + Fase 1 parcial (motor C++)
 
 Prova de conceito da migração para motor nativo (DEC-0042). **O jogo jogável continua sendo o Godot** (`project.godot`,
 `scripts/`, `scenes/`): nada do Godot foi alterado ou removido. Aqui há só a base técnica e uma cena de demonstração.
@@ -13,6 +13,14 @@ Prova de conceito da migração para motor nativo (DEC-0042). **O jogo jogável 
 | `data/` | nlohmann/json | lê `data/classes/*.json`, `data/areas/greenwood.json`, `data/ui/icons.json` e os inimigos `.tres` **sem copiar nada** |
 | `render/` | bgfx (OpenGL 4.3) | terreno em chunks com LOD, personagens, luz direcional + hemisférica + neblina, sombra "blob", screenshot |
 | `platform/` | GLFW (Win/Linux completo) ou Xlib | janela e teclado |
+| `core/assets` | cgltf + stb_image + stb_vorbis | lê `assets/ASSET_MANIFEST.json` (ids + aliases), carrega GLB/glTF (estático, nós aplicados), PNG/JPG, OGG→PCM float 48 kHz; **cache por id**; mipmaps CPU |
+| `core/ecs.h` | — | ECS mínimo (sparse-set, handles com geração, `each<A,B>`); componentes `Transform`, `Name`, `Renderable` |
+| `core/input` | nlohmann/json | ações remapeáveis (importa o `[input]` do `project.godot`: 28 ações), bindings teclado/mouse, `rebind`/`conflicts`, config JSON, `InputState` (down/pressed/released/axis/vector) |
+| `core/audio` | miniaudio (só `ma_device`) | mixer próprio com buses (master/music/sfx/ambience/ui), volume, pan, pitch, loop; `AudioDevice` (backend real ou `null`) |
+| `core/csm` | — | matemática de sombras em cascata (esfera envolvente, snap em texels, ortográfica GL ou D3D), testável sem GPU |
+| `core/profiler` | nlohmann/json | tempo por sistema (aninhado), contadores, p50/p95/máx, JSON (`--profile arq.json`) |
+| `core/proc_tex` | — | texturas procedurais ladrilháveis (normal map e variação de albedo do terreno) |
+| `render/` (Fase 1) | bgfx | PBR-lite + CSM (1–3 cascatas, PCF 3×3) + alvo HDR RGBA16F + bloom + tonemap ACES + gradação/vinheta + neblina |
 | `game/` | — | câmera isométrica idêntica à do Godot (`iso_camera.gd`: yaw 45°, pitch 50°, ortográfica 14 m, distância 30), laço a 20 Hz |
 
 ## Compilar — Windows (MSVC)
@@ -45,13 +53,21 @@ No sandbox usado aqui o build foi feito em disco local da VM (`~/nw/build`), **n
 mount do repositório não permite apagar arquivos e o `git`/`make` precisam deletar locks/temporários.
 
 ## Testes (headless, ctest)
-`test_terrain`, `test_meshopt`, `test_physics`, `test_nav`, `test_data`, `test_anim` (6 de 6 passam; números no relatório da
-entrega e em `docs/NATIVE_MIGRATION_PLAN.md`). Exigem a raiz do repo (`NATIVE_GAME_ROOT`, padrão `native/..`).
+`test_terrain`, `test_meshopt`, `test_physics`, `test_nav`, `test_data`, `test_anim` (fatia 0) e, da Fase 1, `test_profiler`,
+`test_ecs`, `test_input`, `test_assets`, `test_audio`, `test_csm`: **12 de 12 passam** (Linux/GCC, 2026-12-17). Checagens da Fase 1:
+profiler 21, ecs 18, input 39, assets 35, audio 29, csm 62. Exigem a raiz do repo (`NATIVE_GAME_ROOT`, padrão `native/..`).
+- `test_audio` decodifica 12 OGG reais (142 s de áudio), confere volume por bus (razão 0,50), pan, loop, fim de voz e roda o
+  callback do miniaudio em thread real com o backend `null` (sem placa de som). O backend automático falha na VM (esperado).
+- `test_csm` varre 1 215 pontos das fatias e confere que todos caem dentro do volume de cada cascata; 20 passos de 0,1 texel da
+  câmera geram só 4 matrizes distintas (snap funciona).
+- Os testes **não** cobrem o renderer (precisa de contexto GL): ver "Smoke visual".
 
 ## Smoke visual
 ```
-native/tools/linux_smoke.sh <build_dir> .tools/scratch/shots/native_demo.png
+native/tools/linux_smoke.sh <build_dir> .tools/scratch/shots/native_phase1_a.png [--no-shadows] [--no-post] [--profile perfil.json]
 ```
+O script repete até 8 vezes: com o shim EGL→GLX o processo morre com "X connection broken" em parte das execuções (causa não
+investigada; a imagem é idêntica byte a byte entre execuções com `--fixed-dt`).
 Usa `xvfb-run` + Mesa llvmpipe (`LIBGL_ALWAYS_SOFTWARE=1`). O bgfx no Linux cria o contexto GL **via EGL** e esta VM não
 tem `libEGL.so.1`; por isso `native/tools/test_env/egl_glx_shim.c` (só para teste; não vai no jogo) traduz as ~25 chamadas
 EGL para GLX:
@@ -65,11 +81,27 @@ Em máquina com GPU/driver normal (libEGL do driver) o shim não é necessário.
 `eldervale_native [--demo] [--frames N] [--shot arq.png] [--shot-frame K] [--noop] [--w W --h H] [--seed N] [--fixed-dt S]`
 - sem `--demo`: WASD move (relativo à câmera), Espaço ataca, Esc sai.
 - `--demo`: o guerreiro segue o caminho Detour até o primeiro inimigo (por entre as árvores) e ataca.
+- Fase 1: `--no-shadows`, `--no-post`, `--cascades N`, `--shadow-size N`, `--no-audio`, `--profile perfil.json`.
+  Na demo o áudio toca `ambforst_forest_loop_01` e whoosh/espada no ataque (backend `null` se não houver placa de som).
 - `--noop`: backend Noop do bgfx (sem GPU); `EN_SKIP_DRAW=1` pula terreno/cenário (depuração); `EN_BGFX_TRACE=1` liga o trace.
 
+## Shaders offline (D3D11/Vulkan) — preparado, NÃO testado
+Por padrão os shaders são GLSL 4.3 embutidos (`render/shaders_glsl.cpp`, só OpenGL). Para compilar offline com o `shaderc` do bgfx
+(num Windows com MSVC e RAM; **não** compilado aqui):
+```
+cmake --preset windows-msvc-release -DEV_BUILD_SHADERC=ON
+cmake --build --preset windows-msvc-release        # gera <build>/shaders/{dx11,glsl,spirv}/*.bin
+set EN_SHADER_DIR=<build>\shaders                   # o renderer prefere os .bin ao GLSL embutido
+```
+Os portes `.sc` estão em `native/shaders/` (`vs_/fs_scene|shadow|fullscreen|bright|blur|composite`, `varying.def.sc`); `fs_scene.sc`
+foi escrito à mão a partir do GLSL e provavelmente precisa de ajustes no primeiro build. A criação de contexto D3D11/Vulkan no
+renderer (`init` hoje só pede OpenGL ou Noop) **não** está implementada.
+
 ## Limitações conhecidas
-- Shaders: só GLSL 4.3 (OpenGL). D3D11/Vulkan/Metal: portar com `shaderc` (desligado por custo de build: dawn/tint).
-- Sem sombras reais (só blob), sem pós-processamento, sem UI, sem áudio, sem rede, sem combate/IA: ver o plano.
+- Shaders: só GLSL 4.3 (OpenGL) foi executado. D3D11/Vulkan/Metal: ver a seção acima (preparado, não testado).
+- Sombras: CSM real (Fase 1), mas sem blend entre cascatas, sem AO, sem IBL; na câmera ortográfica as cascatas têm o mesmo raio.
+- Tempos medidos (≈ 60–115 ms/quadro a 1280×720) são de Mesa llvmpipe em CPU, **não** representam GPU.
+- Sem UI, sem rede, sem combate/IA: ver o plano. Áudio não foi ouvido em hardware.
 - Personagens = KayKit CC0 (estilo "chibi"). **Não** são o "realista sombrio" pedido: ver seção própria em
   `docs/NATIVE_MIGRATION_PLAN.md`.
 - GLFW e Windows não verificados aqui.

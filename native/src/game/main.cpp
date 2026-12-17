@@ -1,8 +1,12 @@
 // Eldervale native - fatia vertical 0.
 // Cena de demonstracao: terreno procedural (FastNoiseLite + meshoptimizer LOD), fisica Jolt (20 Hz),
 // navegacao Recast/Detour, personagens animados ozz (glTF KayKit), dados reaproveitados de data/.
+// Fase 1: gerenciador de assets, ECS minimo (core/), entrada por acoes (project.godot), audio (miniaudio),
+// PBR-lite + sombras em cascata + pos-processo, perfilador JSON.
 // Uso: eldervale_native [--demo] [--frames N] [--shot arq.png] [--shot-frame K] [--noop]
 //                       [--w 1280] [--h 720] [--seed N] [--fixed-dt 0.0333]
+//                       [--no-shadows] [--no-post] [--cascades N] [--shadow-size N] [--no-audio]
+//                       [--profile perfil.json]
 #include <chrono>
 #include <cmath>
 #include <cstdio>
@@ -14,6 +18,12 @@
 #include <bgfx/bgfx.h>
 
 #include "anim/rig.h"
+#include "core/assets.h"
+#include "core/audio.h"
+#include "core/ecs.h"
+#include "core/input.h"
+#include "core/proc_tex.h"
+#include "core/profiler.h"
 #include "data/game_data.h"
 #include "game/iso_camera.h"
 #include "nav/nav.h"
@@ -72,8 +82,9 @@ static uint32_t lcg(uint32_t& s) { s = s * 1664525u + 1013904223u; return s >> 8
 int main(int argc, char** argv) {
     int frames = 0, shotFrame = -1, W = 1280, H = 720, seed = 1337;
     float fixedDt = 0.0f;
-    bool demo = false, noop = false;
-    std::string shot;
+    bool demo = false, noop = false, noShadows = false, noPost = false, noAudio = false;
+    int cascades = 3, shadowSize = 1024;
+    std::string shot, profilePath;
     for (int i = 1; i < argc; ++i) {
         auto is = [&](const char* k) { return std::strcmp(argv[i], k) == 0; };
         auto next = [&]() { return i + 1 < argc ? argv[++i] : (const char*)"0"; };
@@ -86,8 +97,14 @@ int main(int argc, char** argv) {
         else if (is("--h")) H = std::atoi(next());
         else if (is("--seed")) seed = std::atoi(next());
         else if (is("--fixed-dt")) fixedDt = float(std::atof(next()));
+        else if (is("--no-shadows")) noShadows = true;
+        else if (is("--no-post")) noPost = true;
+        else if (is("--no-audio")) noAudio = true;
+        else if (is("--cascades")) cascades = std::atoi(next());
+        else if (is("--shadow-size")) shadowSize = std::atoi(next());
+        else if (is("--profile")) profilePath = next();
     }
-    if (!shot.empty() && shotFrame < 0) shotFrame = frames > 0 ? frames - 1 : 60;
+    if (!shot.empty() && shotFrame < 0) shotFrame = frames > 4 ? frames - 4 : (frames > 0 ? 0 : 60);
     if (!shot.empty() && frames == 0) frames = shotFrame + 4;
 
     // ---- dados (reaproveitados do projeto Godot) ----
@@ -96,6 +113,29 @@ int main(int argc, char** argv) {
     if (!GameData::load(EN_GAME_ROOT, data, &err)) { std::fprintf(stderr, "dados: %s\n", err.c_str()); return 2; }
     std::printf("dados: %zu classes, %zu inimigos, %zu areas, %zu icones de skill\n", data.classes.size(), data.enemies.size(),
                 data.areas.size(), data.skillIconCount);
+    // ---- assets / entrada / audio (Fase 1) ----
+    AssetManager assets;
+    if (!assets.loadManifest(EN_GAME_ROOT, &err)) std::fprintf(stderr, "assets: %s\n", err.c_str());
+    else std::printf("assets: %zu ids, %zu aliases\n", assets.assetCount(), assets.aliasCount());
+    ActionMap actions;
+    if (!actions.fromGodotProject(std::string(EN_GAME_ROOT) + "/project.godot", &err)) std::fprintf(stderr, "entrada: %s\n", err.c_str());
+    else std::printf("entrada: %zu acoes importadas do project.godot\n", actions.size());
+    InputState input(&actions);
+    AudioMixer mixer;
+    AudioDevice audioDev;
+    if (!noAudio) {
+        mixer.setBusVolume(Bus::Ambience, 0.45f);
+        mixer.setBusVolume(Bus::Sfx, 0.8f);
+        std::string aerr;
+        bool aok = audioDev.start(mixer, AudioDevice::Backend::Auto, &aerr);
+        if (!aok) aok = audioDev.start(mixer, AudioDevice::Backend::Null, &aerr);  // sem placa de som: mixer roda assim mesmo
+        std::printf("audio: backend %s\n", aok ? audioDev.backendName().c_str() : ("indisponivel (" + aerr + ")").c_str());
+        if (auto amb = assets.sound("audio.oculus_audio_pack.ambforst_forest_loop_01")) mixer.play(amb, {Bus::Ambience, 1.0f, 0.0f, 1.0f, true});
+    }
+    auto sfxAttack = noAudio ? nullptr : assets.sound("audio.oculus_audio_pack.whsh_whooshmedium_os_01");
+    auto sfxSword = noAudio ? nullptr : assets.sound("audio.oculus_audio_pack.weapswrd_sword_os_01");
+    // ECS: so o cenario "vivo" (jogador + inimigos) por enquanto
+    Registry world;
     const ClassDef* warrior = data.findClass("warrior");
     float moveSpeed = warrior ? float(warrior->baseStats.at("move_speed")) : 5.0f;
 
@@ -170,6 +210,15 @@ int main(int argc, char** argv) {
         e.yaw = 3.9f + i;
     }
     physics.createCharacter(player.pos);
+    Entity playerE = world.create();
+    world.add<Name>(playerE, {"player"});
+    world.add<Transform>(playerE, {player.pos.x, player.pos.y, player.pos.z, 0, 1});
+    for (int i = 0; i < 3; ++i) {
+        Entity e = world.create();
+        world.add<Name>(e, {enemyIds[i]});
+        world.add<Transform>(e, {enemies[i].pos.x, enemies[i].pos.y, enemies[i].pos.z, enemies[i].yaw, 1});
+    }
+    std::printf("ecs: %zu entidades (jogador + inimigos)\n", world.size());
 
     // ---- janela + render ----
     Window window;
@@ -183,6 +232,30 @@ int main(int argc, char** argv) {
     if (!haveGfx) haveGfx = renderer.init(nullptr, nullptr, W, H, true);
     if (!haveGfx) { std::fprintf(stderr, "bgfx falhou\n"); return 4; }
     std::printf("renderer: %s\n", renderer.stats().rendererName.c_str());
+    {
+        ShadowSettings ss;
+        ss.enabled = !noShadows;
+        ss.cascades = cascades;
+        ss.mapSize = shadowSize;
+        ss.rangeNear = 12.0f;   // camera iso: o chao visivel fica entre ~12 m e ~50 m de profundidade
+        ss.rangeFar = 50.0f;
+        renderer.setShadows(ss);
+        PostSettings ps;
+        ps.bloom = !noPost;
+        if (noPost) { ps.vignette = 0; ps.grade = 0; }
+        renderer.setPost(ps);
+        // textura de detalhe procedural no terreno (normal map + variacao de albedo), UV planar em xz
+        Material tm;
+        tm.roughness = 0.92f;
+        tm.uvScale = 0.30f;
+        tm.hasNormal = true;
+        tm.normalStrength = 1.3f;
+        auto nm = makeDetailNormalMap(256, 11, 1.0f);
+        auto al = makeDetailAlbedo(256, 11);
+        tm.normal = renderer.createTextureRGBA(256, 256, nm.data(), true);
+        tm.albedo = renderer.createTextureRGBA(256, 256, al.data(), true);
+        renderer.setTerrainMaterial(tm);
+    }
     renderer.uploadTerrain(terrain);
     int sceneryId = renderer.uploadStaticMesh(scenery);
     player.tex = renderer.createTexture(player.rig.textureBytes().data(), player.rig.textureBytes().size());
@@ -202,12 +275,27 @@ int main(int argc, char** argv) {
     float acc = 0, attackTimer = 0, tAll = 0;
     double msPhys = 0, msAnim = 0, msRender = 0;
     auto tStart = Clock::now(), tLast = tStart;
+    Profiler& pf = prof();
+    pf.setMeta("renderer", renderer.stats().rendererName);
+    pf.setMeta("resolucao", std::to_string(W) + "x" + std::to_string(H));
+    pf.setMeta("sombras", noShadows ? "off" : std::to_string(cascades) + " cascatas " + std::to_string(shadowSize) + "px");
+    pf.setMeta("pos_processo", noPost ? "off" : "bloom+aces");
+    Material charMat;
+    charMat.roughness = 0.7f;
+    Material sceneryMat;
+    sceneryMat.roughness = 0.9f;
     int frame = 0;
     bool shotTaken = false;
 
     while (!window.shouldClose() && (frames == 0 || frame < frames)) {
+        pf.beginFrame();
         window.poll();
-        if (window.keyDown(Key::Escape)) break;
+        if (window.keyDown(WindowKey::Escape)) break;
+        {
+            const struct { WindowKey w; Key k; } km[] = {{WindowKey::W, Key::W}, {WindowKey::A, Key::A}, {WindowKey::S, Key::S}, {WindowKey::D, Key::D},
+                                                         {WindowKey::Space, Key::Space}, {WindowKey::Tab, Key::Tab}};
+            for (auto& e : km) input.setKey(e.k, window.keyDown(e.w));
+        }
         auto now = Clock::now();
         float dt = fixedDt > 0 ? fixedDt : std::min(0.1f, std::chrono::duration<float>(now - tLast).count());
         tLast = now;
@@ -228,20 +316,22 @@ int main(int argc, char** argv) {
         } else {
             float yaw = cam.yawDeg * 3.14159265f / 180.0f;
             float fx = -std::sin(yaw), fz = -std::cos(yaw), rx = std::cos(yaw), rz = -std::sin(yaw);
-            if (window.keyDown(Key::W)) { wx += fx; wz += fz; }
-            if (window.keyDown(Key::S)) { wx -= fx; wz -= fz; }
-            if (window.keyDown(Key::D)) { wx += rx; wz += rz; }
-            if (window.keyDown(Key::A)) { wx -= rx; wz -= rz; }
+            // entrada por ACOES (as mesmas do Godot): move_forward/back/left/right
+            const float ax = input.axis("move_left", "move_right"), ay = input.axis("move_forward", "move_back");
+            wx = rx * ax - fx * ay;
+            wz = rz * ax - fz * ay;
             float l = std::hypot(wx, wz);
             if (l > 0) { wx /= l; wz /= l; }
-            attack = window.keyPressed(Key::Space);
+            attack = input.pressed("dodge") || input.pressed("attack");  // Espaco ataca na demo (mouse ainda nao ligado)
         }
+        input.endFrame();
         bool moving = wx != 0 || wz != 0;
         if (moving) player.yaw = std::atan2(wx, wz);
         physics.setCharacterWish(wx * moveSpeed, wz * moveSpeed);
 
         // ---- simulacao fixa 20 Hz ----
         auto tp0 = Clock::now();
+        pf.begin("fisica");
         acc += dt;
         while (acc >= kFixedDt) {
             prevP = curP;
@@ -249,16 +339,20 @@ int main(int argc, char** argv) {
             curP = physics.characterPosition();
             acc -= kFixedDt;
         }
+        pf.end();
         msPhys += msSince(tp0);
         float a = acc / kFixedDt;
         player.pos = {prevP.x + (curP.x - prevP.x) * a, prevP.y + (curP.y - prevP.y) * a, prevP.z + (curP.z - prevP.z) * a};
 
         // ---- animacao ----
         auto ta0 = Clock::now();
+        pf.begin("animacao");
         attackTimer -= dt;
         if (attack && attackTimer <= 0 && !player.rig.oneShotActive()) {
             player.rig.triggerOneShot(frame % 2 ? "1H_Melee_Attack_Slice_Diagonal" : "1H_Melee_Attack_Chop");
             attackTimer = 1.3f;
+            if (sfxAttack) mixer.play(sfxAttack, {Bus::Sfx, 0.9f, 0.0f, 1.0f, false});
+            if (sfxSword) mixer.play(sfxSword, {Bus::Sfx, 0.7f, 0.2f, 1.0f, false});
         }
         player.rig.setMove(moving ? 1.0f : 0.0f);
         player.rig.update(dt);
@@ -267,10 +361,13 @@ int main(int argc, char** argv) {
             if (d < 9.0f) e.yaw = std::atan2(player.pos.x - e.pos.x, player.pos.z - e.pos.z);
             e.rig.update(dt);
         }
+        pf.end();
         msAnim += msSince(ta0);
+        if (auto* tr = world.get<Transform>(playerE)) { tr->x = player.pos.x; tr->y = player.pos.y; tr->z = player.pos.z; tr->yaw = player.yaw; }
 
         // ---- render ----
         auto tr0 = Clock::now();
+        pf.begin("render_cpu");
         cam.update(player.pos, dt);
         float view[16], proj[16];
         cam.viewMatrix(view);
@@ -279,19 +376,32 @@ int main(int argc, char** argv) {
         const bool skipDraw = std::getenv("EN_SKIP_DRAW") != nullptr;
         if (!skipDraw) {
         renderer.drawTerrain();
-        renderer.drawStatic(sceneryId);
+        renderer.drawStatic(sceneryId, sceneryMat);
         }
         MeshData m;
         auto drawActor = [&](Actor& act) {
             renderer.drawBlobShadow(act.pos.x, terrain.heightAt(act.pos.x, act.pos.z) + 0.04f, act.pos.z, 0.75f, 0.55f);
             act.rig.buildMesh(m, 1.0f, act.yaw, act.pos);
-            renderer.drawMesh(m, act.tex);
+            Material mm = charMat;
+            mm.albedo = act.tex;
+            renderer.drawMesh(m, mm);
         };
         for (auto& e : enemies) drawActor(e);
         drawActor(player);
         if (!shot.empty() && frame == shotFrame && !shotTaken) { renderer.requestScreenshot(shot); shotTaken = true; }
         renderer.endFrame();
+        pf.end();
         msRender += msSince(tr0);
+        {
+            const RenderStats& rs = renderer.stats();
+            pf.count("draw_calls", rs.drawCalls);
+            pf.count("draw_calls_sombra", rs.shadowDrawCalls);
+            pf.count("passes_pos", rs.postPasses);
+            pf.count("triangulos_cena", double(rs.terrainTriangles));
+            pf.count("triangulos_total", double(rs.trianglesTotal));
+            pf.count("vozes_audio", mixer.stats().activeVoices);
+        }
+        pf.endFrame();
         ++frame;
     }
     double total = msSince(tStart);
@@ -301,6 +411,11 @@ int main(int argc, char** argv) {
     std::printf("draw calls=%u terreno chunks LOD0=%u LOD1=%u triangulos(terreno+cenario)=%llu\n", st.drawCalls, st.terrainChunksLod0,
                 st.terrainChunksLod1, (unsigned long long)st.terrainTriangles);
     std::printf("jogador final: (%.2f, %.2f, %.2f) waypoint %zu/%zu\n", player.pos.x, player.pos.y, player.pos.z, wp, path.size());
+    std::printf("perfil: quadro medio=%.2f ms (p95 %.2f) | fisica=%.3f animacao=%.3f render_cpu=%.3f ms | draw=%.0f+%.0f(sombra) tris=%.0f\n",
+                pf.frameAvgMs(), pf.framePercentileMs(0.95), pf.avgMs("fisica"), pf.avgMs("animacao"), pf.avgMs("render_cpu"),
+                pf.counterAvg("draw_calls"), pf.counterAvg("draw_calls_sombra"), pf.counterAvg("triangulos_total"));
+    if (!profilePath.empty()) std::printf("perfil JSON: %s (%s)\n", profilePath.c_str(), pf.writeJson(profilePath) ? "ok" : "FALHOU");
+    audioDev.stop();
     renderer.shutdown();
     return 0;
 }

@@ -12,19 +12,19 @@ struct Window::Impl {
     Atom wmDelete = 0;
     bool close = false;
     int w = 0, h = 0;
-    bool down[int(Key::Count)] = {};
-    bool edge[int(Key::Count)] = {};
+    bool down[int(WindowKey::Count)] = {};
+    bool edge[int(WindowKey::Count)] = {};
 };
 
 static int mapKey(KeySym s) {
     switch (s) {
-        case XK_w: case XK_W: return int(Key::W);
-        case XK_a: case XK_A: return int(Key::A);
-        case XK_s: case XK_S: return int(Key::S);
-        case XK_d: case XK_D: return int(Key::D);
-        case XK_space: return int(Key::Space);
-        case XK_Escape: return int(Key::Escape);
-        case XK_Tab: return int(Key::Tab);
+        case XK_w: case XK_W: return int(WindowKey::W);
+        case XK_a: case XK_A: return int(WindowKey::A);
+        case XK_s: case XK_S: return int(WindowKey::S);
+        case XK_d: case XK_D: return int(WindowKey::D);
+        case XK_space: return int(WindowKey::Space);
+        case XK_Escape: return int(WindowKey::Escape);
+        case XK_Tab: return int(WindowKey::Tab);
     }
     return -1;
 }
@@ -83,8 +83,8 @@ void Window::poll() {
 }
 
 bool Window::shouldClose() const { return impl_->close; }
-bool Window::keyDown(Key k) const { return impl_->down[int(k)]; }
-bool Window::keyPressed(Key k) { bool e = impl_->edge[int(k)]; impl_->edge[int(k)] = false; return e; }
+bool Window::keyDown(WindowKey k) const { return impl_->down[int(k)]; }
+bool Window::keyPressed(WindowKey k) { bool e = impl_->edge[int(k)]; impl_->edge[int(k)] = false; return e; }
 void* Window::nativeWindow() const { return reinterpret_cast<void*>(impl_->win); }
 void* Window::nativeDisplay() const { return impl_->dpy; }
 int Window::width() const { return impl_->w; }

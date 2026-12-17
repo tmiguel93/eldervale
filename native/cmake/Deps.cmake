@@ -6,9 +6,17 @@ set(FETCHCONTENT_QUIET ON)
 
 # ---- bgfx (via bgfx.cmake: bx + bimg + bgfx + shaderc) ----------------------
 set(BGFX_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
-# Sem shaderc (puxa dawn/tint: >2000 TUs): shaders GLSL 120 "raw" embutidos (render/shaders_glsl.cpp).
-set(BGFX_BUILD_TOOLS OFF CACHE BOOL "" FORCE)
-set(BGFX_BUILD_TOOLS_SHADER OFF CACHE BOOL "" FORCE)
+# Por padrao SEM shaderc (puxa dawn/tint: >2000 TUs): shaders GLSL 4.3 "raw" embutidos (render/shaders_glsl.cpp).
+# -DEV_BUILD_SHADERC=ON liga o shaderc (para compilar offline os .sc de native/shaders para D3D11/Vulkan/Metal;
+# so faz sentido numa maquina com RAM, ex.: Windows + MSVC). Ver native/README.md.
+option(EV_BUILD_SHADERC "Compila o shaderc do bgfx e os shaders .sc offline (desligado por padrao; nao testado na VM)" OFF)
+if(EV_BUILD_SHADERC)
+  set(BGFX_BUILD_TOOLS ON CACHE BOOL "" FORCE)
+  set(BGFX_BUILD_TOOLS_SHADER ON CACHE BOOL "" FORCE)
+else()
+  set(BGFX_BUILD_TOOLS OFF CACHE BOOL "" FORCE)
+  set(BGFX_BUILD_TOOLS_SHADER OFF CACHE BOOL "" FORCE)
+endif()
 set(BGFX_BUILD_TOOLS_BIN2C OFF CACHE BOOL "" FORCE)
 set(BGFX_BUILD_TOOLS_TEXTURE OFF CACHE BOOL "" FORCE)
 set(BGFX_BUILD_TOOLS_GEOMETRY OFF CACHE BOOL "" FORCE)
@@ -71,6 +79,10 @@ FetchContent_Declare(cgltf
   GIT_TAG v1.15 GIT_SHALLOW TRUE)
 set(JSON_BuildTests OFF CACHE BOOL "" FORCE)
 set(JSON_Install OFF CACHE BOOL "" FORCE)
+# miniaudio (header unico, dominio publico/MIT-0): so o .h e usado; o CMakeLists dele nao e adicionado.
+FetchContent_Declare(miniaudio
+  GIT_REPOSITORY https://github.com/mackron/miniaudio.git
+  GIT_TAG 0.11.22 GIT_SHALLOW TRUE SOURCE_SUBDIR no_cmake_here)
 FetchContent_Declare(nlohmann_json
   GIT_REPOSITORY https://github.com/nlohmann/json.git
   GIT_TAG v3.12.0 GIT_SHALLOW TRUE)
@@ -88,9 +100,16 @@ if(NATIVE_WINDOW_BACKEND STREQUAL "GLFW")
 endif()
 
 FetchContent_MakeAvailable(bgfx_cmake joltphysics recastnavigation ozz_animation
-                           meshoptimizer fastnoiselite cgltf nlohmann_json)
+                           meshoptimizer fastnoiselite cgltf miniaudio nlohmann_json)
 
 add_library(en_fastnoise INTERFACE)
 target_include_directories(en_fastnoise SYSTEM INTERFACE ${fastnoiselite_SOURCE_DIR}/Cpp)
+add_library(en_miniaudio INTERFACE)
+target_include_directories(en_miniaudio SYSTEM INTERFACE ${miniaudio_SOURCE_DIR})
+find_package(Threads REQUIRED)
+target_link_libraries(en_miniaudio INTERFACE Threads::Threads ${CMAKE_DL_LIBS})
+if(NOT WIN32 AND NOT APPLE)
+  target_link_libraries(en_miniaudio INTERFACE m)
+endif()
 add_library(en_cgltf INTERFACE)
 target_include_directories(en_cgltf SYSTEM INTERFACE ${cgltf_SOURCE_DIR})

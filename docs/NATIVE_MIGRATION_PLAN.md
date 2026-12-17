@@ -35,7 +35,7 @@ VFX (catálogo `data/vfx` precisa de sistema de partículas próprio ou Effeksee
 | Fase | Entrega | sem-pessoa |
 |---|---|---|
 | 0 | Fatia vertical (feita): terreno, física, nav, anim, render, dados, testes | 0 (concluída) |
-| 1 | Núcleo de engine: gerenciador de assets (glTF/PNG/OGG), cena/ECS simples, input remapeável, áudio (miniaudio), render PBR-lite + sombras (CSM) + pós, D3D11/Vulkan (shaderc), profiling | 8–12 |
+| 1 | Núcleo de engine: gerenciador de assets (glTF/PNG/OGG), cena/ECS simples, input remapeável, áudio (miniaudio), render PBR-lite + sombras (CSM) + pós, D3D11/Vulkan (shaderc), profiling | 8–12 (**parcial: ver §3.1**) |
 | 2 | Rede: ENet, serialização do protocolo v2, predição/reconciliação do cliente, testes de rede | 4–6 |
 | 3 | Servidor autoritativo headless C++ (20 Hz, Jolt, Detour), integração com `backend/`/PostgreSQL, sessões/auth | 6–10 |
 | 4 | Gameplay: combate, 12 skills, status, 10 inimigos + IA, loot, quests, inventário/crafting, talentos, 3 classes (paridade com E2–E6) | 14–22 |
@@ -44,6 +44,37 @@ VFX (catálogo `data/vfx` precisa de sistema de partículas próprio ou Effeksee
 | 7 | Conteúdo: mundo Greenwood, cenários, personagens/animações (ver §5), áudio, polimento | 10–20 |
 | 8 | QA, performance, segurança/anti-cheat básico, empacotamento Windows, CI, operação | 6–10 |
 | **Total** | paridade funcional com o Godot atual | **62–102 sem-pessoa** (≈ 1,5 a 2 anos para 1 dev; ≈ 6–9 meses para 3 devs, com custo de coordenação) |
+
+### 3.1 Fase 1 — o que foi feito (2026-12-17, só o que fecha de verdade na VM Linux sem GPU)
+Feito **e executado** (12/12 `ctest`; detalhes de números em `native/README.md`):
+- [x] **Assets** (`core/assets`): lê `ASSET_MANIFEST.json` (1 597 ids, 44 aliases), carrega glTF/GLB (cgltf, transformações de nó,
+  textura embutida), PNG/JPG (stb_image) e OGG (stb_vorbis → PCM float 48 kHz); cache por id (medido: 2 acertos em 5,4 µs no total);
+  mipmaps CPU. SVG (ícones) **não** é decodificado (falha limpa).
+- [x] **Cena/ECS** (`core/ecs.h`): sparse-set por componente, handles com geração, `each<A,B,...>`; usado na demo (jogador + inimigos).
+  É mínimo: sem hierarquia, sem serialização, sem sistemas agendados.
+- [x] **Input remapeável** (`core/input`): ações importadas do `[input]` do `project.godot` (28 ações), bindings teclado/mouse,
+  `rebind`/`conflicts`, config JSON (ida e volta). **Não** liga mouse/gamepad/foco de UI na janela (a janela só entrega 7 teclas).
+- [x] **Áudio** (`core/audio`): mixer próprio (buses master/music/sfx/ambience/ui, volume, pan, pitch, loop) + `AudioDevice` sobre
+  miniaudio. Testado com 12 OGG reais do `oculus_audio_pack` e com o backend `null` do miniaudio (callback em thread real).
+  **Não** foi ouvido em hardware real (VM sem placa de som): o backend automático falha aqui, como esperado.
+- [x] **Render** (`render/`): PBR-lite (albedo/normal por derivadas/metal-rugosidade), sol direcional com **CSM de 1–3 cascatas**
+  (esfera envolvente + snap em texels + PCF 3×3, matemática testada em `core/csm`), HDR RGBA16F, bloom leve, tonemap ACES,
+  gradação e vinheta, neblina. Um caminho: OpenGL 4.3.
+- [x] **Perfilador** (`core/profiler`): tempo por sistema (aninhado), contadores (draw calls, triângulos), p50/p95/máx, JSON.
+- [x] **Shaders offline (preparação)**: opção `-DEV_BUILD_SHADERC=OFF` (padrão), portes `.sc` em `native/shaders/`,
+  `cmake/Shaderc.cmake`, e o renderer carrega `.bin` de `EN_SHADER_DIR` se existirem. **Nada disso foi compilado nem testado.**
+
+**Não feito / limites honestos da Fase 1:**
+- D3D11/Vulkan/Metal: **não existem de fato** (só preparados no CMake); sem Windows/MSVC e sem GPU real nada foi verificado.
+- Desempenho real desconhecido: os tempos medidos são de **Mesa llvmpipe (CPU)**; não servem como orçamento de GPU.
+- Câmera isométrica ortográfica: as 3 cascatas saem **com o mesmo raio** (15,6 m) — a vantagem do CSM é pequena nesta câmera; ele
+  vale para câmeras em perspectiva/zoom.
+- Sem sombra em cascata suave entre cascatas (sem blend), sem AO, sem IBL real (ambiente = hemisférico), sem alpha-test nas sombras.
+- Texturas de normal/metal-rugosidade **não existem** nos assets KayKit; o caminho PBR completo só foi exercitado no terreno
+  (normal procedural). Personagens continuam "chibi" KayKit (não é o estilo realista pedido).
+- Entrada de mouse, UI, rede, combate/IA: fora desta fase (Fases 2–5).
+- Smoke visual com xvfb + shim EGL→GLX é instável nesta VM (processo morre com "X connection broken" em parte das execuções;
+  `linux_smoke.sh` repete até 8 vezes; causa não investigada).
 
 A faixa é ampla de propósito: a maior incerteza é a Fase 4 (comportamento já validado no Godot precisa ser reproduzido
 bit a bit onde o servidor é autoritativo) e a Fase 7 (arte).
@@ -81,6 +112,6 @@ conferir a licença de redistribuição; (d) manter o estilo atual e investir em
 texturas próprias). **Decisão pendente do proprietário.**
 
 ## 6. Próximo passo recomendado
-Aprovar (ou rejeitar) este plano; se aprovado, começar pela Fase 1 (assets/cena/áudio/shaderc) **e** definir a fonte de arte
-(§5) antes de gastar semanas em gameplay. Alternativa de menor risco: manter Godot como produto e usar `native/` só como
+A Fase 1 está parcialmente feita (§3.1). Próximo: ligar o `shaderc`/D3D11 no Windows (onde há RAM), depois a Fase 2 (rede/ENet) **e** definir
+a fonte de arte (§5) antes de gastar semanas em gameplay. Alternativa de menor risco: manter Godot como produto e usar `native/` só como
 laboratório (servidor autoritativo headless C++ costuma ser o ganho mais claro).

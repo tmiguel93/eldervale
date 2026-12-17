@@ -27,6 +27,7 @@ option(NATIVE_BUILD_TESTS "Compila testes ctest (headless)" ON)
 set(NATIVE_GAME_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/.." CACHE PATH "Raiz do repo Eldervale (data/, assets/)")
 
 include(cmake/Deps.cmake)
+include(cmake/Shaderc.cmake)   # so faz algo com -DEV_BUILD_SHADERC=ON
 add_subdirectory(src)
 if(NATIVE_BUILD_TESTS)
   enable_testing()

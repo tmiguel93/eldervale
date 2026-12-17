@@ -14,18 +14,18 @@ namespace en {
 
 struct Window::Impl {
     GLFWwindow* win = nullptr;
-    bool prev[int(Key::Count)] = {};
+    bool prev[int(WindowKey::Count)] = {};
 };
 
-static int glfwKey(Key k) {
+static int glfwKey(WindowKey k) {
     switch (k) {
-        case Key::W: return GLFW_KEY_W;
-        case Key::A: return GLFW_KEY_A;
-        case Key::S: return GLFW_KEY_S;
-        case Key::D: return GLFW_KEY_D;
-        case Key::Space: return GLFW_KEY_SPACE;
-        case Key::Escape: return GLFW_KEY_ESCAPE;
-        case Key::Tab: return GLFW_KEY_TAB;
+        case WindowKey::W: return GLFW_KEY_W;
+        case WindowKey::A: return GLFW_KEY_A;
+        case WindowKey::S: return GLFW_KEY_S;
+        case WindowKey::D: return GLFW_KEY_D;
+        case WindowKey::Space: return GLFW_KEY_SPACE;
+        case WindowKey::Escape: return GLFW_KEY_ESCAPE;
+        case WindowKey::Tab: return GLFW_KEY_TAB;
         default: return GLFW_KEY_UNKNOWN;
     }
 }
@@ -44,8 +44,8 @@ bool Window::create(int w, int h, const char* title) {
 }
 void Window::poll() { glfwPollEvents(); }
 bool Window::shouldClose() const { return glfwWindowShouldClose(impl_->win); }
-bool Window::keyDown(Key k) const { return glfwGetKey(impl_->win, glfwKey(k)) == GLFW_PRESS; }
-bool Window::keyPressed(Key k) {
+bool Window::keyDown(WindowKey k) const { return glfwGetKey(impl_->win, glfwKey(k)) == GLFW_PRESS; }
+bool Window::keyPressed(WindowKey k) {
     bool d = keyDown(k), e = d && !impl_->prev[int(k)];
     impl_->prev[int(k)] = d;
     return e;

@@ -4,10 +4,17 @@ add_library(en_core STATIC
   terrain/terrain.cpp
   physics/physics.cpp
   nav/nav.cpp
-  anim/rig.cpp)
+  anim/rig.cpp
+  core/profiler.cpp
+  core/assets.cpp
+  core/input.cpp
+  core/audio.cpp
+  core/csm.cpp
+  core/proc_tex.cpp)
 target_include_directories(en_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+target_include_directories(en_core PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../third_party)
 target_link_libraries(en_core PUBLIC
-  en_fastnoise en_cgltf nlohmann_json::nlohmann_json
+  en_fastnoise en_cgltf en_miniaudio nlohmann_json::nlohmann_json
   meshoptimizer Jolt Recast Detour ozz_animation ozz_animation_offline)
 
 # Renderizador bgfx + janela + executavel do jogo.

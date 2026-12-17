@@ -2,17 +2,20 @@
 
 #include <bgfx/bgfx.h>
 #include <bimg/bimg.h>
-#include <bimg/decode.h>
 #include <bx/allocator.h>
 #include <bx/file.h>
 #include <bx/math.h>
 
+#include <algorithm>
 #include <cmath>
 #include <cstdarg>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <string>
 
+#include "core/assets.h"
+#include "core/csm.h"
 #include "render/shaders_glsl.h"
 
 namespace en {
@@ -52,7 +55,6 @@ struct Callback : bgfx::CallbackI {
                     const void* data, uint32_t, bool yflip) override {
         bx::FileWriter writer;
         if (bx::open(&writer, filePath)) {
-            // bgfx entrega BGRA8; imageWritePng aceita o formato original
             bimg::imageWritePng(&writer, w, h, pitch, data, bimg::TextureFormat::Enum(fmt), yflip);
             bx::close(&writer);
             std::printf("screenshot salvo: %s (%ux%u)\n", filePath, w, h);
@@ -68,25 +70,152 @@ struct ChunkGpu {
     bgfx::VertexBufferHandle vb[2] = {BGFX_INVALID_HANDLE, BGFX_INVALID_HANDLE};
     bgfx::IndexBufferHandle ib[2] = {BGFX_INVALID_HANDLE, BGFX_INVALID_HANDLE};
     uint32_t tris[2] = {0, 0};
-    float cx = 0, cz = 0;  // centro do chunk
+    float cx = 0, cz = 0;
+    int lod = 0;  // LOD escolhido neste frame
+};
+
+enum : bgfx::ViewId { kViewShadow0 = 0, kViewScene = 4, kViewBright = 5, kViewBlurH = 6, kViewBlurV = 7, kViewComposite = 8 };
+
+struct Cmd {
+    enum Kind { Terrain, Static, Dynamic, Blob } kind;
+    int staticId = -1;
+    bgfx::TransientVertexBuffer tvb;
+    bgfx::TransientIndexBuffer tib;
+    uint32_t tris = 0;
+    Material mat;
 };
 
 }  // namespace
 
 struct Renderer::Impl {
     Callback cb;
-    bx::DefaultAllocator alloc;
     bgfx::VertexLayout layout;
-    bgfx::ProgramHandle prog = BGFX_INVALID_HANDLE;
-    bgfx::UniformHandle uTex, uLightDir, uSun, uSky, uGround, uFog;
+    bgfx::ProgramHandle progScene = BGFX_INVALID_HANDLE, progShadow = BGFX_INVALID_HANDLE, progBright = BGFX_INVALID_HANDLE,
+                        progBlur = BGFX_INVALID_HANDLE, progComposite = BGFX_INVALID_HANDLE;
+    bgfx::UniformHandle uAlbedo, uNormal, uMR, uShadow[3], uSrc, uHdr, uBloomTex;
+    bgfx::UniformHandle uLightDir, uSun, uSky, uGround, uFog, uFogRange, uCamPos, uCamFwd, uMatA, uMatB, uShadowP, uCascade,
+        uTexelW, uLvp[3], uBlur, uBloom, uPost;
     std::vector<bgfx::TextureHandle> textures;
     std::vector<ChunkGpu> chunks;
     struct StaticMesh { bgfx::VertexBufferHandle vb; bgfx::IndexBufferHandle ib; uint32_t tris; };
     std::vector<StaticMesh> statics;
-    float camX = 0, camZ = 0;
+    std::vector<Cmd> cmds;
+
+    // alvos
+    bgfx::FrameBufferHandle shadowFb[3] = {BGFX_INVALID_HANDLE, BGFX_INVALID_HANDLE, BGFX_INVALID_HANDLE};
+    bgfx::TextureHandle shadowTex[3] = {BGFX_INVALID_HANDLE, BGFX_INVALID_HANDLE, BGFX_INVALID_HANDLE};
+    int shadowSize = 0;
+    bgfx::FrameBufferHandle hdrFb = BGFX_INVALID_HANDLE, bloomFbA = BGFX_INVALID_HANDLE, bloomFbB = BGFX_INVALID_HANDLE;
+    bgfx::TextureHandle hdrTex = BGFX_INVALID_HANDLE, bloomTexA = BGFX_INVALID_HANDLE, bloomTexB = BGFX_INVALID_HANDLE;
+    int targetW = 0, targetH = 0;
+    bool hdrOk = true;
+
+    // por frame
+    float view[16], proj[16], camX = 0, camZ = 0;
+    bool homog = true;
+    float eye[3] = {0, 0, 0}, fwd[3] = {0, 0, -1};
+    bool ortho = true;
+    struct Frame {
+        float lightDir[4], sun[4], sky[4], ground[4], fog[4], fogRange[4], camPos[4], camFwd[4], shadowP[4], cascade[4], texelW[4];
+        float lvp[3][16];
+        int cascadeTex[3] = {0, 0, 0};
+        bool shadowsActive = false;
+    } F;
     bool ready = false;
     uint16_t white = 0;
 };
+
+namespace {
+
+bgfx::TextureFormat::Enum pickDepthFormat() {
+    const uint64_t f = BGFX_TEXTURE_RT_WRITE_ONLY;
+    if (bgfx::isTextureValid(0, false, 1, bgfx::TextureFormat::D24S8, f)) return bgfx::TextureFormat::D24S8;
+    if (bgfx::isTextureValid(0, false, 1, bgfx::TextureFormat::D24, f)) return bgfx::TextureFormat::D24;
+    if (bgfx::isTextureValid(0, false, 1, bgfx::TextureFormat::D32F, f)) return bgfx::TextureFormat::D32F;
+    return bgfx::TextureFormat::D16;
+}
+
+void destroyIf(bgfx::FrameBufferHandle& h) { if (bgfx::isValid(h)) { bgfx::destroy(h); h = BGFX_INVALID_HANDLE; } }
+
+void destroyShadowTargets(Renderer::Impl& I) {
+    for (int i = 0; i < 3; ++i) { destroyIf(I.shadowFb[i]); I.shadowTex[i] = BGFX_INVALID_HANDLE; }
+    I.shadowSize = 0;
+}
+
+void createShadowTargets(Renderer::Impl& I, int size) {
+    destroyShadowTargets(I);
+    const bgfx::TextureFormat::Enum df = pickDepthFormat();
+    for (int i = 0; i < 3; ++i) {
+        const uint64_t cf = BGFX_TEXTURE_RT | BGFX_SAMPLER_U_CLAMP | BGFX_SAMPLER_V_CLAMP | BGFX_SAMPLER_MIN_POINT | BGFX_SAMPLER_MAG_POINT |
+                            BGFX_SAMPLER_MIP_POINT;
+        bgfx::TextureHandle t[2] = {bgfx::createTexture2D(uint16_t(size), uint16_t(size), false, 1, bgfx::TextureFormat::RGBA8, cf),
+                                    bgfx::createTexture2D(uint16_t(size), uint16_t(size), false, 1, df, BGFX_TEXTURE_RT_WRITE_ONLY)};
+        I.shadowTex[i] = t[0];
+        I.shadowFb[i] = bgfx::createFrameBuffer(2, t, true);
+    }
+    I.shadowSize = size;
+}
+
+void destroyPostTargets(Renderer::Impl& I) {
+    destroyIf(I.hdrFb); destroyIf(I.bloomFbA); destroyIf(I.bloomFbB);
+    I.hdrTex = I.bloomTexA = I.bloomTexB = BGFX_INVALID_HANDLE;
+    I.targetW = I.targetH = 0;
+}
+
+void createPostTargets(Renderer::Impl& I, int w, int h) {
+    destroyPostTargets(I);
+    bgfx::TextureFormat::Enum cf = bgfx::TextureFormat::RGBA16F;
+    const uint64_t caps = bgfx::getCaps()->formats[cf];
+    I.hdrOk = (caps & BGFX_CAPS_FORMAT_TEXTURE_FRAMEBUFFER) != 0;
+    if (!I.hdrOk) cf = bgfx::TextureFormat::RGBA8;
+    const uint64_t flags = BGFX_TEXTURE_RT | BGFX_SAMPLER_U_CLAMP | BGFX_SAMPLER_V_CLAMP;
+    bgfx::TextureHandle t[2] = {bgfx::createTexture2D(uint16_t(w), uint16_t(h), false, 1, cf, flags),
+                                bgfx::createTexture2D(uint16_t(w), uint16_t(h), false, 1, pickDepthFormat(), BGFX_TEXTURE_RT_WRITE_ONLY)};
+    I.hdrTex = t[0];
+    I.hdrFb = bgfx::createFrameBuffer(2, t, true);
+    const int bw = std::max(1, w / 2), bh = std::max(1, h / 2);
+    I.bloomTexA = bgfx::createTexture2D(uint16_t(bw), uint16_t(bh), false, 1, cf, flags);
+    I.bloomFbA = bgfx::createFrameBuffer(1, &I.bloomTexA, true);
+    I.bloomTexB = bgfx::createTexture2D(uint16_t(bw), uint16_t(bh), false, 1, cf, flags);
+    I.bloomFbB = bgfx::createFrameBuffer(1, &I.bloomTexB, true);
+    I.targetW = w; I.targetH = h;
+}
+
+void set4(bgfx::UniformHandle u, float a, float b, float c, float d) {
+    const float v[4] = {a, b, c, d};
+    bgfx::setUniform(u, v);
+}
+
+void normalize3(float* v) {
+    float l = std::sqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]);
+    if (l > 1e-8f) { v[0] /= l; v[1] /= l; v[2] /= l; }
+}
+
+// Uniformes + texturas da cena para UMA chamada de desenho.
+void applyScene(Renderer::Impl& I, const Material& m, bool blob) {
+    const auto& F = I.F;
+    bgfx::setUniform(I.uLightDir, F.lightDir);
+    bgfx::setUniform(I.uSun, F.sun);
+    bgfx::setUniform(I.uSky, F.sky);
+    bgfx::setUniform(I.uGround, F.ground);
+    bgfx::setUniform(I.uFog, F.fog);
+    bgfx::setUniform(I.uFogRange, F.fogRange);
+    bgfx::setUniform(I.uCamPos, F.camPos);
+    bgfx::setUniform(I.uCamFwd, F.camFwd);
+    bgfx::setUniform(I.uShadowP, F.shadowP);
+    bgfx::setUniform(I.uCascade, F.cascade);
+    bgfx::setUniform(I.uTexelW, F.texelW);
+    for (int i = 0; i < 3; ++i) bgfx::setUniform(I.uLvp[i], F.lvp[i]);
+    set4(I.uMatA, m.metallic, m.roughness, m.normalStrength, m.hasNormal ? 1.0f : 0.0f);
+    set4(I.uMatB, m.uvScale, (F.shadowsActive && m.receiveShadow) ? 1.0f : 0.0f, blob ? 1.0f : 0.0f, 0.0f);
+    bgfx::setTexture(0, I.uAlbedo, I.textures[m.albedo]);
+    bgfx::setTexture(1, I.uNormal, I.textures[m.hasNormal ? m.normal : 0]);
+    bgfx::setTexture(2, I.uMR, I.textures[m.metalRough]);
+    for (int i = 0; i < 3; ++i)
+        bgfx::setTexture(uint8_t(3 + i), I.uShadow[i], bgfx::isValid(I.shadowTex[F.cascadeTex[i]]) ? I.shadowTex[F.cascadeTex[i]] : I.textures[0]);
+}
+
+}  // namespace
 
 Renderer::Renderer() : impl_(new Impl) {}
 Renderer::~Renderer() { shutdown(); }
@@ -106,6 +235,7 @@ bool Renderer::init(void* nwh, void* ndt, int w, int h, bool noop) {
     if (!bgfx::init(init)) return false;
     w_ = w; h_ = h;
     stats_.rendererName = bgfx::getRendererName(bgfx::getRendererType());
+    I.homog = bgfx::getCaps()->homogeneousDepth;
 
     I.layout.begin()
         .add(bgfx::Attrib::Position, 3, bgfx::AttribType::Float)
@@ -115,20 +245,81 @@ bool Renderer::init(void* nwh, void* ndt, int w, int h, bool noop) {
         .end();
     static_assert(sizeof(Vertex) == 36);
 
-    // uniformes ANTES do programa: o bgfx liga uniformes de usuario por nome no link
-    I.uTex = bgfx::createUniform("s_tex", bgfx::UniformType::Sampler);
-    I.uLightDir = bgfx::createUniform("u_lightDir", bgfx::UniformType::Vec4);
-    I.uSun = bgfx::createUniform("u_sunColor", bgfx::UniformType::Vec4);
-    I.uSky = bgfx::createUniform("u_skyColor", bgfx::UniformType::Vec4);
-    I.uGround = bgfx::createUniform("u_groundColor", bgfx::UniformType::Vec4);
-    I.uFog = bgfx::createUniform("u_fog", bgfx::UniformType::Vec4);
+    // uniformes ANTES dos programas: o bgfx liga uniformes de usuario por nome no link
+    using U = bgfx::UniformType;
+    I.uAlbedo = bgfx::createUniform("s_albedo", U::Sampler);
+    I.uNormal = bgfx::createUniform("s_normal", U::Sampler);
+    I.uMR = bgfx::createUniform("s_mr", U::Sampler);
+    I.uShadow[0] = bgfx::createUniform("s_shadow0", U::Sampler);
+    I.uShadow[1] = bgfx::createUniform("s_shadow1", U::Sampler);
+    I.uShadow[2] = bgfx::createUniform("s_shadow2", U::Sampler);
+    I.uSrc = bgfx::createUniform("s_src", U::Sampler);
+    I.uHdr = bgfx::createUniform("s_hdr", U::Sampler);
+    I.uBloomTex = bgfx::createUniform("s_bloom", U::Sampler);
+    I.uLightDir = bgfx::createUniform("u_lightDir", U::Vec4);
+    I.uSun = bgfx::createUniform("u_sunColor", U::Vec4);
+    I.uSky = bgfx::createUniform("u_skyColor", U::Vec4);
+    I.uGround = bgfx::createUniform("u_groundColor", U::Vec4);
+    I.uFog = bgfx::createUniform("u_fog", U::Vec4);
+    I.uFogRange = bgfx::createUniform("u_fogRange", U::Vec4);
+    I.uCamPos = bgfx::createUniform("u_camPos", U::Vec4);
+    I.uCamFwd = bgfx::createUniform("u_camFwd", U::Vec4);
+    I.uMatA = bgfx::createUniform("u_matA", U::Vec4);
+    I.uMatB = bgfx::createUniform("u_matB", U::Vec4);
+    I.uShadowP = bgfx::createUniform("u_shadowP", U::Vec4);
+    I.uCascade = bgfx::createUniform("u_cascade", U::Vec4);
+    I.uTexelW = bgfx::createUniform("u_texelW", U::Vec4);
+    I.uLvp[0] = bgfx::createUniform("u_lvp0", U::Mat4);
+    I.uLvp[1] = bgfx::createUniform("u_lvp1", U::Mat4);
+    I.uLvp[2] = bgfx::createUniform("u_lvp2", U::Mat4);
+    I.uBlur = bgfx::createUniform("u_blur", U::Vec4);
+    I.uBloom = bgfx::createUniform("u_bloom", U::Vec4);
+    I.uPost = bgfx::createUniform("u_post", U::Vec4);
 
-    bgfx::ShaderHandle vs = bgfx::createShader(makeShader('V', shaders::kLitVertex));
-    bgfx::ShaderHandle fs = bgfx::createShader(makeShader('F', shaders::kLitFragment));
-    I.prog = bgfx::createProgram(vs, fs, true);
+    // Shaders: .bin compilados offline (shaderc, -DEV_BUILD_SHADERC=ON) em EN_SHADER_DIR/<perfil>/ tem prioridade;
+    // sem eles, usa o GLSL 4.3 embutido (so OpenGL). O caminho offline NAO foi testado nesta VM.
+    auto profileDir = []() {
+        switch (bgfx::getRendererType()) {
+            case bgfx::RendererType::Direct3D11: case bgfx::RendererType::Direct3D12: return "dx11";
+            case bgfx::RendererType::Vulkan: return "spirv";
+            case bgfx::RendererType::Metal: return "metal";
+            default: return "glsl";
+        }
+    };
+    const char* shaderDir = std::getenv("EN_SHADER_DIR");
+    auto loadBin = [&](const char* name) -> bgfx::ShaderHandle {
+        bgfx::ShaderHandle none = BGFX_INVALID_HANDLE;
+        if (!shaderDir) return none;
+        std::string path = std::string(shaderDir) + "/" + profileDir() + "/" + name + ".bin";
+        std::FILE* f = std::fopen(path.c_str(), "rb");
+        if (!f) return none;
+        std::fseek(f, 0, SEEK_END);
+        long n = std::ftell(f);
+        std::fseek(f, 0, SEEK_SET);
+        const bgfx::Memory* m = bgfx::alloc(uint32_t(n) + 1);
+        size_t rd = std::fread(m->data, 1, size_t(n), f);
+        std::fclose(f);
+        m->data[n] = 0;
+        return rd == size_t(n) ? bgfx::createShader(m) : none;
+    };
+    auto prog = [&](const char* vsName, const char* fsName, const char* vs, const char* fs) {
+        bgfx::ShaderHandle v = loadBin(vsName), f = loadBin(fsName);
+        if (bgfx::isValid(v) && bgfx::isValid(f)) return bgfx::createProgram(v, f, true);
+        if (bgfx::isValid(v)) bgfx::destroy(v);
+        if (bgfx::isValid(f)) bgfx::destroy(f);
+        return bgfx::createProgram(bgfx::createShader(makeShader('V', vs)), bgfx::createShader(makeShader('F', fs)), true);
+    };
+    I.progScene = prog("vs_scene", "fs_scene", shaders::kSceneVertex, shaders::kSceneFragment);
+    I.progShadow = prog("vs_shadow", "fs_shadow", shaders::kShadowVertex, shaders::kShadowFragment);
+    I.progBright = prog("vs_fullscreen", "fs_bright", shaders::kFullscreenVertex, shaders::kBrightFragment);
+    I.progBlur = prog("vs_fullscreen", "fs_blur", shaders::kFullscreenVertex, shaders::kBlurFragment);
+    I.progComposite = prog("vs_fullscreen", "fs_composite", shaders::kFullscreenVertex, shaders::kCompositeFragment);
 
     const uint8_t px[4] = {255, 255, 255, 255};
     I.textures.push_back(bgfx::createTexture2D(1, 1, false, 1, bgfx::TextureFormat::RGBA8, BGFX_SAMPLER_NONE, bgfx::copy(px, 4)));
+    createPostTargets(I, w, h);
+    createShadowTargets(I, shadow_.mapSize);
+    stats_.hdrTarget = I.hdrOk;
     I.ready = true;
     return true;
 }
@@ -143,9 +334,14 @@ void Renderer::shutdown() {
         }
     for (auto& sm : I.statics) { bgfx::destroy(sm.vb); bgfx::destroy(sm.ib); }
     for (auto t : I.textures) bgfx::destroy(t);
-    bgfx::destroy(I.uTex); bgfx::destroy(I.uLightDir); bgfx::destroy(I.uSun);
-    bgfx::destroy(I.uSky); bgfx::destroy(I.uGround); bgfx::destroy(I.uFog);
-    bgfx::destroy(I.prog);
+    destroyShadowTargets(I);
+    destroyPostTargets(I);
+    bgfx::UniformHandle us[] = {I.uAlbedo, I.uNormal, I.uMR, I.uShadow[0], I.uShadow[1], I.uShadow[2], I.uSrc, I.uHdr, I.uBloomTex, I.uLightDir,
+                                I.uSun, I.uSky, I.uGround, I.uFog, I.uFogRange, I.uCamPos, I.uCamFwd, I.uMatA, I.uMatB, I.uShadowP,
+                                I.uCascade, I.uTexelW, I.uLvp[0], I.uLvp[1], I.uLvp[2], I.uBlur, I.uBloom, I.uPost};
+    for (auto u : us) bgfx::destroy(u);
+    bgfx::destroy(I.progScene); bgfx::destroy(I.progShadow); bgfx::destroy(I.progBright);
+    bgfx::destroy(I.progBlur); bgfx::destroy(I.progComposite);
     bgfx::shutdown();
     I.ready = false;
 }
@@ -156,6 +352,17 @@ void Renderer::resize(int w, int h) {
     sc.width = uint32_t(w);
     sc.height = uint32_t(h);
     bgfx::reset(BGFX_RESET_NONE, &sc);
+    createPostTargets(*impl_, w, h);
+}
+
+void Renderer::setLighting(const LightingSettings& l) { light_ = l; }
+
+void Renderer::setShadows(const ShadowSettings& s) {
+    auto& I = *impl_;
+    shadow_ = s;
+    shadow_.cascades = std::clamp(shadow_.cascades, 1, 3);
+    shadow_.mapSize = std::clamp(shadow_.mapSize, 256, 4096);
+    if (I.ready && I.shadowSize != shadow_.mapSize) createShadowTargets(I, shadow_.mapSize);
 }
 
 void Renderer::uploadTerrain(const Terrain& t) {
@@ -177,64 +384,57 @@ void Renderer::uploadTerrain(const Terrain& t) {
         }
 }
 
-uint16_t Renderer::createTexture(const uint8_t* data, size_t size) {
+uint16_t Renderer::createTextureRGBA(int w, int h, const uint8_t* rgba, bool mips) {
     auto& I = *impl_;
-    bx::Error err;
-    bimg::ImageContainer* img = bimg::imageParse(&I.alloc, data, uint32_t(size), bimg::TextureFormat::RGBA8, &err);
-    if (!img) return 0;
-    bgfx::TextureHandle t = bgfx::createTexture2D(uint16_t(img->m_width), uint16_t(img->m_height), false, 1,
-                                                  bgfx::TextureFormat::RGBA8, BGFX_SAMPLER_NONE,
-                                                  bgfx::copy(img->m_data, img->m_size));
-    bimg::imageFree(img);
+    if (w <= 0 || h <= 0 || !rgba) return 0;
+    ImageData base;
+    base.width = w; base.height = h;
+    base.rgba.assign(rgba, rgba + size_t(w) * size_t(h) * 4);
+    bgfx::TextureHandle t;
+    if (mips) {
+        std::vector<ImageData> chain = generateMips(base);
+        size_t total = 0;
+        for (auto& c : chain) total += c.rgba.size();
+        const bgfx::Memory* mem = bgfx::alloc(uint32_t(total));
+        size_t off = 0;
+        for (auto& c : chain) { std::memcpy(mem->data + off, c.rgba.data(), c.rgba.size()); off += c.rgba.size(); }
+        t = bgfx::createTexture2D(uint16_t(w), uint16_t(h), true, 1, bgfx::TextureFormat::RGBA8, BGFX_SAMPLER_NONE, mem);
+    } else {
+        t = bgfx::createTexture2D(uint16_t(w), uint16_t(h), false, 1, bgfx::TextureFormat::RGBA8, BGFX_SAMPLER_NONE,
+                                  bgfx::copy(base.rgba.data(), uint32_t(base.rgba.size())));
+    }
     I.textures.push_back(t);
     return uint16_t(I.textures.size() - 1);
 }
 
-void Renderer::beginFrame(const float* view, const float* proj, float camX, float camZ) {
-    auto& I = *impl_;
-    I.camX = camX; I.camZ = camZ;
-    stats_.drawCalls = 0; stats_.terrainChunksLod0 = stats_.terrainChunksLod1 = 0; stats_.terrainTriangles = 0;
-    bgfx::setViewRect(0, 0, 0, uint16_t(w_), uint16_t(h_));
-    bgfx::setViewClear(0, BGFX_CLEAR_COLOR | BGFX_CLEAR_DEPTH, 0x1b2a2eff, 1.0f, 0);
-    bgfx::setViewTransform(0, view, proj);
-    bgfx::touch(0);
+uint16_t Renderer::createTexture(const uint8_t* data, size_t size) {
+    ImageData im;
+    if (!decodeImageMemory(data, size, im)) return 0;
+    return createTextureRGBA(im.width, im.height, im.rgba.data(), true);
 }
 
-static void setLighting(const Renderer::Impl& I, uint16_t tex) {
-    // sol baixo, quente, vindo do lado oposto da camera; ambiente frio de floresta sombria
-    float ld[4] = {0.45f, 0.78f, 0.30f, 0};
-    float l = std::sqrt(ld[0] * ld[0] + ld[1] * ld[1] + ld[2] * ld[2]);
-    for (int i = 0; i < 3; ++i) ld[i] /= l;
-    const float sun[4] = {1.00f, 0.86f, 0.62f, 1};
-    const float sky[4] = {0.30f, 0.38f, 0.46f, 1};
-    const float gnd[4] = {0.13f, 0.12f, 0.10f, 1};
-    const float fog[4] = {0.106f, 0.165f, 0.180f, 0.85f};
-    bgfx::setUniform(I.uLightDir, ld);
-    bgfx::setUniform(I.uSun, sun);
-    bgfx::setUniform(I.uSky, sky);
-    bgfx::setUniform(I.uGround, gnd);
-    bgfx::setUniform(I.uFog, fog);
-    bgfx::setTexture(0, I.uTex, I.textures[tex]);
+void Renderer::beginFrame(const float* view, const float* proj, float camX, float camZ) {
+    auto& I = *impl_;
+    std::memcpy(I.view, view, sizeof(I.view));
+    std::memcpy(I.proj, proj, sizeof(I.proj));
+    I.camX = camX; I.camZ = camZ;
+    I.cmds.clear();
+    stats_.drawCalls = stats_.shadowDrawCalls = stats_.postPasses = 0;
+    stats_.terrainChunksLod0 = stats_.terrainChunksLod1 = 0;
+    stats_.terrainTriangles = 0; stats_.trianglesTotal = 0;
+    // olho e direcao de visao a partir da view
+    float inv[16];
+    if (mat4Invert(I.view, inv)) {
+        I.eye[0] = inv[12]; I.eye[1] = inv[13]; I.eye[2] = inv[14];
+        I.fwd[0] = -inv[8]; I.fwd[1] = -inv[9]; I.fwd[2] = -inv[10];
+        normalize3(I.fwd);
+    }
+    I.ortho = std::fabs(I.proj[15] - 1.0f) < 1e-4f;
 }
 
 void Renderer::drawTerrain() {
-    auto& I = *impl_;
-    const uint64_t state = BGFX_STATE_WRITE_RGB | BGFX_STATE_WRITE_A | BGFX_STATE_WRITE_Z | BGFX_STATE_DEPTH_TEST_LESS;
-    float id[16];
-    bx::mtxIdentity(id);
-    for (auto& c : I.chunks) {
-        float dx = c.cx - I.camX, dz = c.cz - I.camZ;
-        int lod = (dx * dx + dz * dz) > 36.0f * 36.0f ? 1 : 0;
-        bgfx::setTransform(id);
-        bgfx::setVertexBuffer(0, c.vb[lod]);
-        bgfx::setIndexBuffer(c.ib[lod]);
-        setLighting(I, 0);
-        bgfx::setState(state);
-        bgfx::submit(0, I.prog);
-        ++stats_.drawCalls;
-        (lod ? stats_.terrainChunksLod1 : stats_.terrainChunksLod0)++;
-        stats_.terrainTriangles += c.tris[lod];
-    }
+    Cmd c; c.kind = Cmd::Terrain; c.mat = terrainMat_;
+    impl_->cmds.push_back(std::move(c));
 }
 
 int Renderer::uploadStaticMesh(const MeshData& m) {
@@ -247,41 +447,33 @@ int Renderer::uploadStaticMesh(const MeshData& m) {
     return int(I.statics.size() - 1);
 }
 
-void Renderer::drawStatic(int id) {
-    auto& I = *impl_;
-    float idm[16];
-    bx::mtxIdentity(idm);
-    bgfx::setTransform(idm);
-    bgfx::setVertexBuffer(0, I.statics[id].vb);
-    bgfx::setIndexBuffer(I.statics[id].ib);
-    setLighting(I, 0);
-    bgfx::setState(BGFX_STATE_WRITE_RGB | BGFX_STATE_WRITE_A | BGFX_STATE_WRITE_Z | BGFX_STATE_DEPTH_TEST_LESS);
-    bgfx::submit(0, I.prog);
-    ++stats_.drawCalls;
-    stats_.terrainTriangles += I.statics[id].tris;
+void Renderer::drawStatic(int id, const Material& m) {
+    Cmd c; c.kind = Cmd::Static; c.staticId = id; c.mat = m; c.tris = impl_->statics[size_t(id)].tris;
+    impl_->cmds.push_back(std::move(c));
 }
 
-void Renderer::drawMesh(const MeshData& m, uint16_t tex) {
-    auto& I = *impl_;
-    if (m.vertices.empty() || m.indices.empty()) return;
+static bool allocDynamic(Renderer::Impl& I, const MeshData& m, Cmd& c) {
+    if (m.vertices.empty() || m.indices.empty()) return false;
     if (bgfx::getAvailTransientVertexBuffer(uint32_t(m.vertices.size()), I.layout) < m.vertices.size() ||
         bgfx::getAvailTransientIndexBuffer(uint32_t(m.indices.size()), true) < m.indices.size())
-        return;
-    bgfx::TransientVertexBuffer tvb;
-    bgfx::TransientIndexBuffer tib;
-    bgfx::allocTransientVertexBuffer(&tvb, uint32_t(m.vertices.size()), I.layout);
-    bgfx::allocTransientIndexBuffer(&tib, uint32_t(m.indices.size()), true);
-    std::memcpy(tvb.data, m.vertices.data(), m.vertices.size() * sizeof(Vertex));
-    std::memcpy(tib.data, m.indices.data(), m.indices.size() * 4);
-    float id[16];
-    bx::mtxIdentity(id);
-    bgfx::setTransform(id);
-    bgfx::setVertexBuffer(0, &tvb);
-    bgfx::setIndexBuffer(&tib);
-    setLighting(I, tex);
-    bgfx::setState(BGFX_STATE_WRITE_RGB | BGFX_STATE_WRITE_A | BGFX_STATE_WRITE_Z | BGFX_STATE_DEPTH_TEST_LESS);
-    bgfx::submit(0, I.prog);
-    ++stats_.drawCalls;
+        return false;
+    bgfx::allocTransientVertexBuffer(&c.tvb, uint32_t(m.vertices.size()), I.layout);
+    bgfx::allocTransientIndexBuffer(&c.tib, uint32_t(m.indices.size()), true);
+    std::memcpy(c.tvb.data, m.vertices.data(), m.vertices.size() * sizeof(Vertex));
+    std::memcpy(c.tib.data, m.indices.data(), m.indices.size() * 4);
+    c.tris = uint32_t(m.indices.size() / 3);
+    return true;
+}
+
+void Renderer::drawMesh(const MeshData& m, const Material& mat) {
+    Cmd c; c.kind = Cmd::Dynamic; c.mat = mat;
+    if (allocDynamic(*impl_, m, c)) impl_->cmds.push_back(std::move(c));
+}
+void Renderer::drawMesh(const MeshData& m, uint16_t tex) {
+    Material mat;
+    mat.albedo = tex;
+    mat.roughness = 0.75f;
+    drawMesh(m, mat);
 }
 
 void Renderer::drawBlobShadow(float x, float y, float z, float r, float alpha) {
@@ -294,27 +486,219 @@ void Renderer::drawBlobShadow(float x, float y, float z, float r, float alpha) {
         d.vertices.push_back({x + std::cos(t) * r, y, z + std::sin(t) * r, 0, 1, 0, packColor(0, 0, 0, 0), 0.5f, 0.5f});
         if (i > 0) { d.indices.push_back(0); d.indices.push_back(i + 1); d.indices.push_back(i); }
     }
-    auto& I = *impl_;
-    bgfx::TransientVertexBuffer tvb;
-    bgfx::TransientIndexBuffer tib;
-    if (bgfx::getAvailTransientVertexBuffer(uint32_t(d.vertices.size()), I.layout) < d.vertices.size()) return;
-    bgfx::allocTransientVertexBuffer(&tvb, uint32_t(d.vertices.size()), I.layout);
-    bgfx::allocTransientIndexBuffer(&tib, uint32_t(d.indices.size()), true);
-    std::memcpy(tvb.data, d.vertices.data(), d.vertices.size() * sizeof(Vertex));
-    std::memcpy(tib.data, d.indices.data(), d.indices.size() * 4);
-    float id[16];
-    bx::mtxIdentity(id);
-    bgfx::setTransform(id);
-    bgfx::setVertexBuffer(0, &tvb);
-    bgfx::setIndexBuffer(&tib);
-    setLighting(I, 0);
-    bgfx::setState(BGFX_STATE_WRITE_RGB | BGFX_STATE_DEPTH_TEST_LEQUAL | BGFX_STATE_BLEND_ALPHA);
-    bgfx::submit(0, I.prog);
-    ++stats_.drawCalls;
+    Cmd c; c.kind = Cmd::Blob;
+    c.mat.castShadow = false; c.mat.receiveShadow = false;
+    if (allocDynamic(*impl_, d, c)) impl_->cmds.push_back(std::move(c));
 }
 
-void Renderer::endFrame() { bgfx::frame(); }
-
 void Renderer::requestScreenshot(const std::string& p) { bgfx::requestScreenShot(BGFX_INVALID_HANDLE, p.c_str()); }
+
+void Renderer::endFrame() {
+    auto& I = *impl_;
+    float idm[16];
+    bx::mtxIdentity(idm);
+
+    // ---- LOD do terreno (um so por frame: cena e sombras usam a mesma malha) ----
+    for (auto& c : I.chunks) {
+        float dx = c.cx - I.camX, dz = c.cz - I.camZ;
+        c.lod = (dx * dx + dz * dz) > 36.0f * 36.0f ? 1 : 0;
+    }
+
+    // ---- luz ----
+    float L[3] = {light_.sunDir[0], light_.sunDir[1], light_.sunDir[2]};
+    normalize3(L);
+    auto& F = I.F;
+    F.lightDir[0] = L[0]; F.lightDir[1] = L[1]; F.lightDir[2] = L[2]; F.lightDir[3] = 0;
+    for (int i = 0; i < 3; ++i) {
+        F.sun[i] = light_.sunColor[i] * light_.sunIntensity;
+        F.sky[i] = light_.skyColor[i];
+        F.ground[i] = light_.groundColor[i];
+        F.fog[i] = light_.fogColor[i];
+        F.camPos[i] = I.eye[i];
+        F.camFwd[i] = I.fwd[i];
+    }
+    F.sun[3] = F.sky[3] = F.ground[3] = 1;
+    F.fog[3] = light_.fogStrength;
+    F.fogRange[0] = light_.fogStart; F.fogRange[1] = light_.fogEnd; F.fogRange[2] = F.fogRange[3] = 0;
+    F.camPos[3] = 1; F.camFwd[3] = I.ortho ? 1.0f : 0.0f;
+
+    // ---- cascatas ----
+    bool anyCaster = false;
+    for (auto& c : I.cmds) if (c.kind != Cmd::Blob && c.mat.castShadow) anyCaster = true;
+    CsmResult csm;
+    F.shadowsActive = false;
+    std::memset(F.lvp, 0, sizeof(F.lvp));
+    for (int i = 0; i < 3; ++i) { F.lvp[i][0] = F.lvp[i][5] = F.lvp[i][10] = F.lvp[i][15] = 1; F.cascadeTex[i] = 0; }
+    F.cascade[0] = F.cascade[1] = F.cascade[2] = 1e9f; F.cascade[3] = 0;
+    F.texelW[0] = F.texelW[1] = F.texelW[2] = F.texelW[3] = 0;
+    if (shadow_.enabled && anyCaster && bgfx::isValid(I.shadowFb[0])) {
+        CsmParams cp;
+        cp.cascades = shadow_.cascades;
+        cp.rangeNear = shadow_.rangeNear;
+        cp.rangeFar = shadow_.rangeFar;
+        cp.mapSize = I.shadowSize;
+        cp.homogeneousDepth = I.homog;
+        if (computeCsm(I.view, I.proj, L, cp, csm)) {
+            F.shadowsActive = true;
+            for (int i = 0; i < 3; ++i) {
+                int ci = std::min(i, csm.count - 1);
+                F.cascadeTex[i] = ci;
+                std::memcpy(F.lvp[i], csm.c[ci].viewProj, sizeof(float) * 16);
+                F.texelW[i] = csm.c[ci].texelSize;
+                F.cascade[i] = (i < csm.count) ? csm.c[i].farDepth : 1e9f;
+            }
+            F.cascade[3] = csm.c[csm.count - 1].farDepth;
+        }
+    }
+    F.shadowP[0] = shadow_.bias; F.shadowP[1] = shadow_.normalOffset;
+    F.shadowP[2] = I.shadowSize > 0 ? 1.0f / float(I.shadowSize) : 0.0f;
+    F.shadowP[3] = I.homog ? 1.0f : 0.0f;
+    stats_.cascades = F.shadowsActive ? csm.count : 0;
+
+    const uint64_t stateDepth = BGFX_STATE_WRITE_RGB | BGFX_STATE_WRITE_A | BGFX_STATE_WRITE_Z | BGFX_STATE_DEPTH_TEST_LESS;
+
+    // ---- passes de sombra ----
+    if (F.shadowsActive) {
+        for (int ci = 0; ci < csm.count; ++ci) {
+            const Cascade& C = csm.c[ci];
+            const bgfx::ViewId v = bgfx::ViewId(kViewShadow0 + ci);
+            bgfx::setViewFrameBuffer(v, I.shadowFb[ci]);
+            bgfx::setViewRect(v, 0, 0, uint16_t(I.shadowSize), uint16_t(I.shadowSize));
+            bgfx::setViewClear(v, BGFX_CLEAR_COLOR | BGFX_CLEAR_DEPTH, 0xffffffff, 1.0f, 0);
+            bgfx::setViewTransform(v, C.view, C.proj);
+            bgfx::touch(v);
+            for (auto& c : I.cmds) {
+                if (c.kind == Cmd::Blob || !c.mat.castShadow) continue;
+                if (c.kind == Cmd::Terrain) {
+                    for (auto& ch : I.chunks) {
+                        // descarta chunks fora da cascata (no plano XY da luz; esfera de ~25 m)
+                        const float p[3] = {ch.cx, 6.0f, ch.cz};
+                        float lv[4];
+                        mat4MulPoint(C.view, p, lv);
+                        if (std::fabs(lv[0]) > C.radius + 26.0f || std::fabs(lv[1]) > C.radius + 26.0f) continue;
+                        bgfx::setTransform(idm);
+                        bgfx::setVertexBuffer(0, ch.vb[ch.lod]);
+                        bgfx::setIndexBuffer(ch.ib[ch.lod]);
+                        bgfx::setState(stateDepth);
+                        bgfx::submit(v, I.progShadow);
+                        ++stats_.shadowDrawCalls;
+                        stats_.trianglesTotal += ch.tris[ch.lod];
+                    }
+                    continue;
+                }
+                bgfx::setTransform(idm);
+                if (c.kind == Cmd::Static) {
+                    bgfx::setVertexBuffer(0, I.statics[size_t(c.staticId)].vb);
+                    bgfx::setIndexBuffer(I.statics[size_t(c.staticId)].ib);
+                } else {
+                    bgfx::setVertexBuffer(0, &c.tvb);
+                    bgfx::setIndexBuffer(&c.tib);
+                }
+                bgfx::setState(stateDepth);
+                bgfx::submit(v, I.progShadow);
+                ++stats_.shadowDrawCalls;
+                stats_.trianglesTotal += c.tris;
+            }
+        }
+    }
+
+    // ---- cena (HDR) ----
+    auto clearByte = [](float x) { return uint32_t(std::clamp(x, 0.0f, 1.0f) * 255.0f + 0.5f); };
+    const uint32_t clearRgba = (clearByte(light_.fogColor[0]) << 24) | (clearByte(light_.fogColor[1]) << 16) | (clearByte(light_.fogColor[2]) << 8) | 0xff;
+    bgfx::setViewFrameBuffer(kViewScene, I.hdrFb);
+    bgfx::setViewRect(kViewScene, 0, 0, uint16_t(w_), uint16_t(h_));
+    bgfx::setViewClear(kViewScene, BGFX_CLEAR_COLOR | BGFX_CLEAR_DEPTH, clearRgba, 1.0f, 0);
+    bgfx::setViewTransform(kViewScene, I.view, I.proj);
+    bgfx::touch(kViewScene);
+
+    for (auto& c : I.cmds) {
+        switch (c.kind) {
+            case Cmd::Terrain:
+                for (auto& ch : I.chunks) {
+                    bgfx::setTransform(idm);
+                    bgfx::setVertexBuffer(0, ch.vb[ch.lod]);
+                    bgfx::setIndexBuffer(ch.ib[ch.lod]);
+                    applyScene(I, c.mat, false);
+                    bgfx::setState(stateDepth);
+                    bgfx::submit(kViewScene, I.progScene);
+                    ++stats_.drawCalls;
+                    (ch.lod ? stats_.terrainChunksLod1 : stats_.terrainChunksLod0)++;
+                    stats_.terrainTriangles += ch.tris[ch.lod];
+                    stats_.trianglesTotal += ch.tris[ch.lod];
+                }
+                break;
+            case Cmd::Static:
+                bgfx::setTransform(idm);
+                bgfx::setVertexBuffer(0, I.statics[size_t(c.staticId)].vb);
+                bgfx::setIndexBuffer(I.statics[size_t(c.staticId)].ib);
+                applyScene(I, c.mat, false);
+                bgfx::setState(stateDepth);
+                bgfx::submit(kViewScene, I.progScene);
+                ++stats_.drawCalls;
+                stats_.terrainTriangles += c.tris;
+                stats_.trianglesTotal += c.tris;
+                break;
+            case Cmd::Dynamic:
+                bgfx::setTransform(idm);
+                bgfx::setVertexBuffer(0, &c.tvb);
+                bgfx::setIndexBuffer(&c.tib);
+                applyScene(I, c.mat, false);
+                bgfx::setState(stateDepth);
+                bgfx::submit(kViewScene, I.progScene);
+                ++stats_.drawCalls;
+                stats_.trianglesTotal += c.tris;
+                break;
+            case Cmd::Blob:
+                bgfx::setTransform(idm);
+                bgfx::setVertexBuffer(0, &c.tvb);
+                bgfx::setIndexBuffer(&c.tib);
+                applyScene(I, c.mat, true);
+                bgfx::setState(BGFX_STATE_WRITE_RGB | BGFX_STATE_DEPTH_TEST_LEQUAL | BGFX_STATE_BLEND_ALPHA);
+                bgfx::submit(kViewScene, I.progScene);
+                ++stats_.drawCalls;
+                break;
+        }
+    }
+
+    // ---- pos-processo ----
+    auto fullscreen = [&](bgfx::ViewId v, bgfx::FrameBufferHandle fb, int tw, int th, bgfx::ProgramHandle pr) {
+        bgfx::setViewFrameBuffer(v, fb);
+        bgfx::setViewRect(v, 0, 0, uint16_t(tw), uint16_t(th));
+        bgfx::setViewClear(v, BGFX_CLEAR_NONE);
+        bgfx::TransientVertexBuffer tvb;
+        if (bgfx::getAvailTransientVertexBuffer(3, I.layout) < 3) return;
+        bgfx::allocTransientVertexBuffer(&tvb, 3, I.layout);
+        Vertex* vt = reinterpret_cast<Vertex*>(tvb.data);
+        const float xy[3][2] = {{-1, -1}, {3, -1}, {-1, 3}};
+        for (int i = 0; i < 3; ++i) vt[i] = {xy[i][0], xy[i][1], 0, 0, 0, 1, 0xffffffffu, 0, 0};
+        bgfx::setVertexBuffer(0, &tvb);
+        bgfx::setState(BGFX_STATE_WRITE_RGB | BGFX_STATE_WRITE_A);
+        bgfx::submit(v, pr);
+        ++stats_.postPasses;
+    };
+    const int bw = std::max(1, w_ / 2), bh = std::max(1, h_ / 2);
+    const float invW = 1.0f / float(w_), invH = 1.0f / float(h_), invBW = 1.0f / float(bw), invBH = 1.0f / float(bh);
+    const bool doBloom = post_.bloom && post_.bloomIntensity > 0.0f;
+    if (doBloom) {
+        set4(I.uBlur, invW, invH, invBW, invBH);
+        set4(I.uBloom, post_.bloomThreshold, 0, 0, 0);
+        bgfx::setTexture(0, I.uSrc, I.hdrTex);
+        fullscreen(kViewBright, I.bloomFbA, bw, bh, I.progBright);
+        set4(I.uBlur, invBW * 1.0f, 0.0f, invBW, invBH);
+        bgfx::setTexture(0, I.uSrc, I.bloomTexA);
+        fullscreen(kViewBlurH, I.bloomFbB, bw, bh, I.progBlur);
+        set4(I.uBlur, 0.0f, invBH * 1.0f, invBW, invBH);
+        bgfx::setTexture(0, I.uSrc, I.bloomTexB);
+        fullscreen(kViewBlurV, I.bloomFbA, bw, bh, I.progBlur);
+    }
+    set4(I.uBlur, 0, 0, invW, invH);
+    set4(I.uPost, post_.exposure, doBloom ? post_.bloomIntensity : 0.0f, post_.vignette, post_.grade);
+    bgfx::setTexture(0, I.uHdr, I.hdrTex);
+    bgfx::setTexture(1, I.uBloomTex, doBloom ? I.bloomTexA : I.hdrTex);
+    fullscreen(kViewComposite, BGFX_INVALID_HANDLE, w_, h_, I.progComposite);
+
+    bgfx::frame();
+    I.cmds.clear();
+}
 
 }  // namespace en

@@ -2,7 +2,7 @@
 
 Todas as dependencias sao **permissivas** e entram por `FetchContent` (`native/cmake/Deps.cmake`) com `GIT_TAG` fixo e
 `GIT_SHALLOW`. Os commits abaixo foram resolvidos com `git ls-remote`/clone em 2026-12-17 e conferidos nos builds.
-Nenhum codigo de terceiros e copiado para o repositorio (so referenciado por tag).
+Exceto os dois arquivos `stb` abaixo (vendorizados), nenhum codigo de terceiros e copiado para o repositorio (so referenciado por tag).
 
 | Biblioteca | Uso no motor | Licenca | Tag | Commit |
 |---|---|---|---|---|
@@ -18,6 +18,8 @@ Nenhum codigo de terceiros e copiado para o repositorio (so referenciado por tag
 | [glfw/glfw](https://github.com/glfw/glfw) | janela/entrada (Windows e Linux completo) | zlib/libpng | `3.4` | `7b6aead9fb88b3623e3b3725ebb42670cbe4c579` |
 | [jkuhlmann/cgltf](https://github.com/jkuhlmann/cgltf) | le glTF/GLB (header unico) | MIT | `v1.15` | `360db1a95480fe102ae9c69b27c5d101167ff5ba` |
 | [nlohmann/json](https://github.com/nlohmann/json) | le `data/*.json` | MIT | `v3.12.0` | `55f93686c01528224f448c19128836e7df245f72` |
+| [mackron/miniaudio](https://github.com/mackron/miniaudio) | dispositivo de audio (header unico; so `ma_device`) | MIT-0 / dominio publico | `0.11.22` | `350784a9467a79d0fa65802132668e5afbcf3777` |
+| [nothings/stb](https://github.com/nothings/stb) — `stb_image.h` v2.34, `stb_vorbis.c` v1.25 (**vendorizados** em `native/third_party/stb/`, baixados do branch master em 2026-12-17) | PNG/JPG e OGG | MIT / dominio publico | — | — |
 
 Fora do build (referencias): `calderpg/voxelized_geometry_tools` (BSD-3, ROS 2: rejeitada, ver `docs/E8_OSS_STACK.md`),
 `Donchitos/Claude-Code-Game-Studios` (MIT: metodo de trabalho, nao dependencia), Terrain3D/Effekseer/Material Maker
