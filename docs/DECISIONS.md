@@ -388,3 +388,11 @@ Formato por decisão: ID, data, contexto, opções consideradas, escolha, conseq
 - **Escolha provisória:** (b). FastNoiseLite entra no cenário (só cliente); LOD/shadow mesh via importador (auditado, 128/128 ok); Recast só via NavigationServer3D (spike, E9); Terrain3D e Effekseer adiados (alteram arquitetura/VFX sem ganho medido; binários não obtidos nesta VM); ozz-animation, bgfx e voxelized_geometry_tools rejeitados para Godot; Claude-Code-Game-Studios entra só como referência de API e agentes reescritos (`docs/engine-reference/`, `docs/agents/`). Jolt: `project.godot` não alterado.
 - **Consequências:** `--physics-engine` não existe no 4.7.2; Jolt só com a setting `physics/3d/physics_engine`. Com Jolt, e1–e5, happy e adventure passam igual e o microbench mostra 2x menos tempo por frame, mas a troca no servidor autoritativo exige aprovação. Detalhes e números em `docs/E8_OSS_STACK.md` e `docs/E8_NOISE_LOD.md`.
 - **Responsável/aprovação:** Proprietário do projeto; aprovação pendente.
+
+## DEC-0041 — Jolt Physics ativado em `project.godot` (servidor e cliente Godot)
+- **Data:** 2026-12-17
+- **Status:** APROVADA pelo proprietário (resposta "Sim, ativar" em 2026-12-17)
+- **Contexto:** DEC-0040 mediu o Jolt sem ativá-lo (e1–e5, happy e adventure iguais ao padrão; microbench 1,43 ms/frame contra 2,97 do GodotPhysics).
+- **Escolha:** `[physics] 3d/physics_engine="Jolt Physics"`. Cliente e servidor Godot devem usar o mesmo motor (o projeto compartilha `project.godot`). Sonda: `physics_engine == "Jolt Physics"` e `ClassDB.class_exists("JoltPhysicsServer3D") == true`.
+- **Verificado após a troca (Godot 4.7.2 headless):** e1 34, e2 357, e3 334, e4 258, e5_world 210, e6_classes 693, e8_scenery 252, e8_vfx 329, todos 0 falhas. Não verificado: jogo no Windows com a troca.
+- **Rollback:** remover a seção `[physics]` de `project.godot`.
