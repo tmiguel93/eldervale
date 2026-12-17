@@ -70,6 +70,11 @@ FetchContent_Declare(meshoptimizer
   GIT_REPOSITORY https://github.com/zeux/meshoptimizer.git
   GIT_TAG v1.3 GIT_SHALLOW TRUE)
 
+# ---- ENet (rede UDP; protocolo v2) -------------------------------------------------------
+FetchContent_Declare(enet
+  GIT_REPOSITORY https://github.com/lsalzman/enet.git
+  GIT_TAG v1.3.18 GIT_SHALLOW TRUE)
+
 # ---- header-only: FastNoiseLite, cgltf, nlohmann/json -------------------------------
 FetchContent_Declare(fastnoiselite
   GIT_REPOSITORY https://github.com/Auburn/FastNoiseLite.git
@@ -99,9 +104,15 @@ if(NATIVE_WINDOW_BACKEND STREQUAL "GLFW")
   FetchContent_MakeAvailable(glfw)
 endif()
 
-FetchContent_MakeAvailable(bgfx_cmake joltphysics recastnavigation ozz_animation
+FetchContent_MakeAvailable(enet bgfx_cmake joltphysics recastnavigation ozz_animation
                            meshoptimizer fastnoiselite cgltf miniaudio nlohmann_json)
 
+add_library(en_enet INTERFACE)
+target_link_libraries(en_enet INTERFACE enet)
+target_include_directories(en_enet SYSTEM INTERFACE ${enet_SOURCE_DIR}/include)
+if(WIN32)
+  target_link_libraries(en_enet INTERFACE ws2_32 winmm)
+endif()
 add_library(en_fastnoise INTERFACE)
 target_include_directories(en_fastnoise SYSTEM INTERFACE ${fastnoiselite_SOURCE_DIR}/Cpp)
 add_library(en_miniaudio INTERFACE)

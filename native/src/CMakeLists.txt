@@ -10,12 +10,20 @@ add_library(en_core STATIC
   core/input.cpp
   core/audio.cpp
   core/csm.cpp
-  core/proc_tex.cpp)
+  core/proc_tex.cpp
+  charpipe/char_bake.cpp
+  charpipe/baked_character.cpp
+  net/protocol.cpp
+  net/session.cpp)
 target_include_directories(en_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 target_include_directories(en_core PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../third_party)
 target_link_libraries(en_core PUBLIC
-  en_fastnoise en_cgltf en_miniaudio nlohmann_json::nlohmann_json
+  en_enet en_fastnoise en_cgltf en_miniaudio nlohmann_json::nlohmann_json
   meshoptimizer Jolt Recast Detour ozz_animation ozz_animation_offline)
+
+# Ferramenta offline de personagens (glb -> ozz + evmesh).
+add_executable(eldervale_char_bake ../tools/char_bake.cpp)
+target_link_libraries(eldervale_char_bake PRIVATE en_core)
 
 # Renderizador bgfx + janela + executavel do jogo.
 if(NOT NATIVE_WINDOW_BACKEND STREQUAL "NONE")

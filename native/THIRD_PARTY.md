@@ -19,6 +19,7 @@ Exceto os dois arquivos `stb` abaixo (vendorizados), nenhum codigo de terceiros 
 | [jkuhlmann/cgltf](https://github.com/jkuhlmann/cgltf) | le glTF/GLB (header unico) | MIT | `v1.15` | `360db1a95480fe102ae9c69b27c5d101167ff5ba` |
 | [nlohmann/json](https://github.com/nlohmann/json) | le `data/*.json` | MIT | `v3.12.0` | `55f93686c01528224f448c19128836e7df245f72` |
 | [mackron/miniaudio](https://github.com/mackron/miniaudio) | dispositivo de audio (header unico; so `ma_device`) | MIT-0 / dominio publico | `0.11.22` | `350784a9467a79d0fa65802132668e5afbcf3777` |
+| [lsalzman/enet](https://github.com/lsalzman/enet) | rede UDP (`native/src/net`): handshake, snapshots, inputs (protocolo v2) | MIT | `v1.3.18` | `2662c0de09e36f2a2030ccc2c528a3e4c9e8138a` |
 | [nothings/stb](https://github.com/nothings/stb) — `stb_image.h` v2.34, `stb_vorbis.c` v1.25 (**vendorizados** em `native/third_party/stb/`, baixados do branch master em 2026-12-17) | PNG/JPG e OGG | MIT / dominio publico | — | — |
 
 Fora do build (referencias): `calderpg/voxelized_geometry_tools` (BSD-3, ROS 2: rejeitada, ver `docs/E8_OSS_STACK.md`),

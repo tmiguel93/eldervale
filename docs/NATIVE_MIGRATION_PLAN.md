@@ -1,6 +1,6 @@
 # Plano de migração para motor nativo C++ (DEC-0042)
 
-Data: 2026-12-17. Estado: **fatia vertical 0 entregue** (`native/`); o resto é plano, sem promessa de prazo curto.
+Data: 2026-12-17. Estado: DEC-0042 **APPROVED** (aprovada pelo proprietário em 2026-12-17). Fatia vertical 0, Fase 1 (parcial) e Fase 2 (rede ENet + pipeline offline de personagens, parcial) entregues em `native/`; o resto é plano, sem promessa de prazo curto.
 O Godot 4.7.2 continua sendo o jogo jogável e a referência de comportamento até a paridade ser provada.
 
 ## 1. O que a fatia 0 provou (executado nesta VM Linux, sem GPU)
@@ -36,7 +36,7 @@ VFX (catálogo `data/vfx` precisa de sistema de partículas próprio ou Effeksee
 |---|---|---|
 | 0 | Fatia vertical (feita): terreno, física, nav, anim, render, dados, testes | 0 (concluída) |
 | 1 | Núcleo de engine: gerenciador de assets (glTF/PNG/OGG), cena/ECS simples, input remapeável, áudio (miniaudio), render PBR-lite + sombras (CSM) + pós, D3D11/Vulkan (shaderc), profiling | 8–12 (**parcial: ver §3.1**) |
-| 2 | Rede: ENet, serialização do protocolo v2, predição/reconciliação do cliente, testes de rede | 4–6 |
+| 2 | Rede: ENet, serialização do protocolo v2, predição/reconciliação do cliente, testes de rede | 4–6 (**parcial: ver §3.2**; falta predição/reconciliação, NetSim, teste em rede real) |
 | 3 | Servidor autoritativo headless C++ (20 Hz, Jolt, Detour), integração com `backend/`/PostgreSQL, sessões/auth | 6–10 |
 | 4 | Gameplay: combate, 12 skills, status, 10 inimigos + IA, loot, quests, inventário/crafting, talentos, 3 classes (paridade com E2–E6) | 14–22 |
 | 5 | UI: framework (RmlUi/Dear ImGui ou próprio), HUD, inventário, menus, diálogos, localização, acessibilidade | 8–12 |
@@ -75,6 +75,25 @@ Feito **e executado** (12/12 `ctest`; detalhes de números em `native/README.md`
 - Entrada de mouse, UI, rede, combate/IA: fora desta fase (Fases 2–5).
 - Smoke visual com xvfb + shim EGL→GLX é instável nesta VM (processo morre com "X connection broken" em parte das execuções;
   `linux_smoke.sh` repete até 8 vezes; causa não investigada).
+
+### 3.2 Fase 2 — o que foi feito (2026-12-17, Linux/GCC 11, sem GPU; 15/15 `ctest`)
+**Rede (`native/src/net`, ENet v1.3.18 via FetchContent pinado, em `THIRD_PARTY.md`):**
+- [x] **Protocolo v2** em ENet cru (`protocol.*`): `c_hello`/`s_welcome`/`s_reject`/`c_input`/`s_snapshot_c`/`c_caps`/`s_event`/`c_ping`/`s_pong`, validações espelhando `Protocol.validate_*` do GDScript, códigos 1..5. Enquadramento binário próprio (o fio do Godot é Variant): **semântica** igual, **não** interoperável no fio com peer Godot (documentado em `shared/contracts/network_protocol.md`, seção aditiva; `VERSION` continua 2).
+- [x] **Snapshot compacto E5.7** (`encodeSnapshot`/`decodeSnapshotPart`/`SnapshotAssembler`): layout idêntico ao `snapshot_codec.gd` (tabela de strings, base em cm, s16/u16, varint, flags). Medido: 200 entidades → 3 partes, maior blob 1196 B (limite 1200), **17,6 B/entidade**; maior pacote 1209 B < MTU de payload 1392 B. Decodificação estrita: todos os truncamentos de um blob de ~1,2 kB, byte sobrando, flags reservadas, kind inválido e id repetido recusados; fuzz de 2 000 blobs aleatórios: 0 aceitos. Erro de quantização dentro do documentado (<= 0,87 cm; yaw <= 5e-5 rad).
+- [x] **Servidor e cliente mínimos** (`session.*`): servidor valida hello (versão, build, nome, ticket), `reject(1/2/3/4/5)` + desconexão, token bucket por tipo, timeout de hello (medido ~304 ms para 300 ms), `abuse_limit`, input stale descartado sem contar abuso, clamp de `move`, yaw normalizado, `c_caps` por peer; cliente remonta partes em ordem livre e só entrega snapshot completo.
+- [x] **Testes**: `test_net_codec` (74 checagens) e `test_net_loopback` (287 checagens; UDP real em 127.0.0.1, mesmo processo): welcome (id, tick 30, seed), versão errada → `reject(1)`, nome inválido → 2, servidor cheio → 3, ticket ausente/errado → 5 (sem ecoar o ticket), 220 entidades em 3 partes (maior pacote 1201 B), eco de `last_input_seq`, ping/pong, eventos com id repetido ignorado, 6 inputs com NaN → `reject(4)` e `on_left`.
+- Não está em `native/`: servidor realtime **não** vai para a Vercel (regra mantida); sem resgate de ticket no backend (só o hook `ticketValidator`); sem predição/reconciliação nem interpolação no cliente; sem simulação de latência/perda (`NetSim`); sem teste entre duas máquinas/NAT; formato legado `s_snapshot` não existe no nativo.
+
+**Pipeline offline de personagens (`native/src/charpipe`, ferramenta `eldervale_char_bake` em `native/tools/char_bake.cpp`):**
+- [x] `.glb` (cgltf) → esqueleto + 1 `.ozz` por clipe via API **offline do ozz** (`RawSkeleton`/`RawAnimation`; sem `gltf2ozz`, que não está no build) → `skeleton.ozz`, `anim_<clipe>.ozz`, `manifest.json`.
+- [x] Malhas skinadas `.evmesh` (formato próprio `EVM2`): LOD0 e LOD1 dos `.glb` (otimizados com `meshopt_optimizeVertexCache/Fetch`) + **LOD2 gerado** por `meshopt_simplifyWithAttributes` (normal+UV, bordas travadas, erro relativo <= 0,05, vértices = subconjunto exato do LOD0). Texturas base/normal/ORM extraídas dos `.glb`.
+- [x] `test_charpipe` (243 checagens, 3 personagens): faz o bake, **recarrega do disco** com o runtime ozz e confere **53 juntas**, 22 clipes, idle 1,042 s e walk 1,042 s (= 25/24 s), 53 trilhas por clipe; amostra idle e walk em 8 instantes (tudo finito; pé esquerdo desloca 0,82 m no walk contra 0,03 m no idle; mão direita idle×walk difere 0,28 m); skinning CPU (LBS) na pose idle e walk: altura 1,79–1,83 m, pés em y ≈ −0,04; pesos somam 1; contagens batem com `docs/ART_PIPELINE.md` (warrior 12 733 v / 18 790 tris LOD0, 6 411 v / 8 502 tris LOD1; LOD2 gerado 5 174 / 5 132 / 7 542 tris para warrior/mage/ranger).
+- [x] Runtime `BakedCharacter` (`charpipe/baked_character.*`): lê a pasta do bake, mistura idle→walk→run, one-shot, skinning CPU por submalha.
+- Limite: LOD2 do ranger fica em 34 % dos triângulos (malha com camadas coincidentes; já documentado no ART_PIPELINE); sem LOD runtime automático por distância; sem compressão de vértices (`meshopt_encode*` não usado) nem skinning na GPU; um `.ozz` por clipe (sem catálogo/streaming); sem root motion; sem máscaras/camadas parciais de animação.
+
+**Render do personagem skinado (item 3, feito):** `eldervale_native --demo --char warrior|mage|ranger [--zoom Z]` faz o bake sob demanda em `./char_cache/<nome>`, carrega `BakedCharacter` e desenha as 12 submalhas texturizadas (albedo JPEG + normal + ORM) com o renderer bgfx; o jogador anima idle/run/ataque. Screenshot (Xvfb + shim EGL + llvmpipe): `.tools/scratch/shots/native_phase2_warrior.png` e `..._close.png` — o guerreiro realista aparece skinado, texturizado e em pose de corrida (visto por inspeção humana/IA da imagem; não há comparação automática). **Não** foi medido desempenho (CPU skinning de 12,7 mil vértices/quadro em llvmpipe), e o smoke continua instável (`X connection broken`).
+
+**Não verificado na Fase 2:** Windows/MSVC (ENet usa `ws2_32`/`winmm` no CMake, **nunca compilado**), GLFW, GPU real, D3D11/Vulkan, rede fora de loopback (latência/perda/NAT), RAM/CPU do servidor sob 4 clientes reais.
 
 A faixa é ampla de propósito: a maior incerteza é a Fase 4 (comportamento já validado no Godot precisa ser reproduzido
 bit a bit onde o servidor é autoritativo) e a Fase 7 (arte).

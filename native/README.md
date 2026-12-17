@@ -1,4 +1,4 @@
-# Eldervale Native — fatia vertical 0 + Fase 1 parcial (motor C++)
+# Eldervale Native — fatia vertical 0 + Fase 1 parcial + Fase 2 parcial (motor C++)
 
 Prova de conceito da migração para motor nativo (DEC-0042). **O jogo jogável continua sendo o Godot** (`project.godot`,
 `scripts/`, `scenes/`): nada do Godot foi alterado ou removido. Aqui há só a base técnica e uma cena de demonstração.
@@ -21,6 +21,8 @@ Prova de conceito da migração para motor nativo (DEC-0042). **O jogo jogável 
 | `core/profiler` | nlohmann/json | tempo por sistema (aninhado), contadores, p50/p95/máx, JSON (`--profile arq.json`) |
 | `core/proc_tex` | — | texturas procedurais ladrilháveis (normal map e variação de albedo do terreno) |
 | `render/` (Fase 1) | bgfx | PBR-lite + CSM (1–3 cascatas, PCF 3×3) + alvo HDR RGBA16F + bloom + tonemap ACES + gradação/vinheta + neblina |
+| `net/` | ENet v1.3.18 | protocolo v2 (hello/welcome/reject/input/snapshot compacto E5.7/caps/eventos/ping), `Server` e `Client` mínimos, validação e rate limit; ver `shared/contracts/network_protocol.md` ("Transporte nativo C++") |
+| `charpipe/` | ozz offline + cgltf + meshoptimizer | pipeline offline `.glb` → `.ozz` + malhas `.evmesh` (LOD0/1/2) e runtime `BakedCharacter` (idle/walk/run/one-shot + skinning CPU) |
 | `game/` | — | câmera isométrica idêntica à do Godot (`iso_camera.gd`: yaw 45°, pitch 50°, ortográfica 14 m, distância 30), laço a 20 Hz |
 
 ## Compilar — Windows (MSVC)
@@ -53,8 +55,8 @@ No sandbox usado aqui o build foi feito em disco local da VM (`~/nw/build`), **n
 mount do repositório não permite apagar arquivos e o `git`/`make` precisam deletar locks/temporários.
 
 ## Testes (headless, ctest)
-`test_terrain`, `test_meshopt`, `test_physics`, `test_nav`, `test_data`, `test_anim` (fatia 0) e, da Fase 1, `test_profiler`,
-`test_ecs`, `test_input`, `test_assets`, `test_audio`, `test_csm`: **12 de 12 passam** (Linux/GCC, 2026-12-17). Checagens da Fase 1:
+`test_terrain`, `test_meshopt`, `test_physics`, `test_nav`, `test_data`, `test_anim` (fatia 0), da Fase 2 `test_net_codec`, `test_net_loopback`, `test_charpipe` (ver abaixo) e, da Fase 1, `test_profiler`,
+`test_ecs`, `test_input`, `test_assets`, `test_audio`, `test_csm`: **15 de 15 passam** (Linux/GCC, 2026-12-17; eram 12 de 12 antes da Fase 2). Checagens da Fase 1:
 profiler 21, ecs 18, input 39, assets 35, audio 29, csm 62. Exigem a raiz do repo (`NATIVE_GAME_ROOT`, padrão `native/..`).
 - `test_audio` decodifica 12 OGG reais (142 s de áudio), confere volume por bus (razão 0,50), pan, loop, fim de voz e roda o
   callback do miniaudio em thread real com o backend `null` (sem placa de som). O backend automático falha na VM (esperado).
@@ -76,6 +78,14 @@ gcc -shared -fPIC -O1 -o $HOME/shim/libEGL.so.1 native/tools/test_env/egl_glx_sh
 EGL_SHIM_DIR=$HOME/shim native/tools/linux_smoke.sh build shot.png
 ```
 Em máquina com GPU/driver normal (libEGL do driver) o shim não é necessário.
+
+## Rede e personagens (Fase 2)
+- Testes: `test_net_codec` (protocolo/snapshot, sem rede), `test_net_loopback` (UDP real em 127.0.0.1; porta derivada do PID), `test_charpipe`
+  (bake de warrior/mage/ranger em `<build>/tests/charpipe_out`, recarrega e amostra idle/walk, 53 juntas). Total: **15 de 15** ctest passam (Linux/GCC).
+- Ferramenta: `eldervale_char_bake <lod0.glb> <lod1.glb|-> <saida> [--lod2-ratio R] [--lod2-error E]`, ex.:
+  `eldervale_char_bake assets/characters_realistic/warrior.glb assets/characters_realistic/warrior_lod1.glb /tmp/warrior`.
+- Demo com o personagem realista: `eldervale_native --demo --char warrior --zoom 0.5` (bake automático em `./char_cache/<nome>`).
+- O servidor realtime ENet **não** vai para a Vercel. Windows/MSVC não verificado.
 
 ## Executável
 `eldervale_native [--demo] [--frames N] [--shot arq.png] [--shot-frame K] [--noop] [--w W --h H] [--seed N] [--fixed-dt S]`

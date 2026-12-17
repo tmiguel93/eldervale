@@ -9,6 +9,8 @@
 //                       [--profile perfil.json]
 #include <chrono>
 #include <cmath>
+#include <filesystem>
+#include <fstream>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -18,6 +20,8 @@
 #include <bgfx/bgfx.h>
 
 #include "anim/rig.h"
+#include "charpipe/baked_character.h"
+#include "charpipe/char_bake.h"
 #include "core/assets.h"
 #include "core/audio.h"
 #include "core/ecs.h"
@@ -84,7 +88,8 @@ int main(int argc, char** argv) {
     float fixedDt = 0.0f;
     bool demo = false, noop = false, noShadows = false, noPost = false, noAudio = false;
     int cascades = 3, shadowSize = 1024;
-    std::string shot, profilePath;
+    std::string shot, profilePath, charName, charDir;
+    float camZoom = 1.0f;
     for (int i = 1; i < argc; ++i) {
         auto is = [&](const char* k) { return std::strcmp(argv[i], k) == 0; };
         auto next = [&]() { return i + 1 < argc ? argv[++i] : (const char*)"0"; };
@@ -103,6 +108,9 @@ int main(int argc, char** argv) {
         else if (is("--cascades")) cascades = std::atoi(next());
         else if (is("--shadow-size")) shadowSize = std::atoi(next());
         else if (is("--profile")) profilePath = next();
+        else if (is("--char")) charName = next();          // warrior|mage|ranger (personagem realista baked)
+        else if (is("--char-dir")) charDir = next();       // pasta do bake (padrao: ./char_cache/<nome>)
+        else if (is("--zoom")) camZoom = float(std::atof(next()));
     }
     if (!shot.empty() && shotFrame < 0) shotFrame = frames > 4 ? frames - 4 : (frames > 0 ? 0 : 60);
     if (!shot.empty() && frames == 0) frames = shotFrame + 4;
@@ -282,6 +290,42 @@ int main(int argc, char** argv) {
     pf.setMeta("pos_processo", noPost ? "off" : "bloom+aces");
     Material charMat;
     charMat.roughness = 0.7f;
+    // ---- personagem realista (Fase 2): bake offline sob demanda -> carrega .ozz/.evmesh -> skinning CPU ----
+    std::unique_ptr<BakedCharacter> baked;
+    struct SubMat { Material mat; };
+    std::vector<SubMat> bakedMats;
+    if (!charName.empty()) {
+        namespace fs = std::filesystem;
+        const std::string src = std::string(EN_GAME_ROOT) + "/assets/characters_realistic/" + charName;
+        const std::string out = charDir.empty() ? (fs::current_path() / "char_cache" / charName).string() : charDir;
+        if (!fs::exists(out + "/skeleton.ozz")) {
+            charpipe::BakeReport rep;
+            auto tb = Clock::now();
+            if (!charpipe::bakeCharacter(src + ".glb", src + "_lod1.glb", out, charpipe::BakeOptions{}, rep, &err)) {
+                std::fprintf(stderr, "bake: %s\n", err.c_str()); return 5;
+            }
+            std::printf("bake de %s: %d juntas, %zu clipes, LOD tris %zu/%zu/%zu em %.0f ms\n", charName.c_str(), rep.jointCount, rep.clips.size(),
+                        rep.lods[0].triangles, rep.lods.size() > 1 ? rep.lods[1].triangles : 0, rep.lods.size() > 2 ? rep.lods[2].triangles : 0, msSince(tb));
+        }
+        baked.reset(new BakedCharacter());
+        if (!baked->load(out, &err)) { std::fprintf(stderr, "personagem baked: %s\n", err.c_str()); return 5; }
+        auto readTex = [&](const std::string& f) -> uint16_t {
+            if (f.empty()) return 0;
+            std::ifstream in(out + "/" + f, std::ios::binary);
+            std::vector<uint8_t> b((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+            return b.empty() ? uint16_t(0) : renderer.createTexture(b.data(), b.size());
+        };
+        for (size_t i = 0; i < baked->submeshCount(); ++i) {
+            SubMat sm;
+            sm.mat = charMat;
+            sm.mat.albedo = readTex(baked->albedoFile(i));
+            if (!baked->normalFile(i).empty()) { sm.mat.normal = readTex(baked->normalFile(i)); sm.mat.hasNormal = sm.mat.normal != 0; }
+            if (!baked->ormFile(i).empty()) { sm.mat.metalRough = readTex(baked->ormFile(i)); sm.mat.metallic = 1.0f; sm.mat.roughness = 1.0f; }
+            bakedMats.push_back(sm);
+        }
+        std::printf("personagem realista %s: %d juntas, %zu submalhas, %d LODs\n", charName.c_str(), baked->jointCount(), baked->submeshCount(), baked->lodCount());
+    }
+    cam.zoom = camZoom;
     Material sceneryMat;
     sceneryMat.roughness = 0.9f;
     int frame = 0;
@@ -350,12 +394,14 @@ int main(int argc, char** argv) {
         attackTimer -= dt;
         if (attack && attackTimer <= 0 && !player.rig.oneShotActive()) {
             player.rig.triggerOneShot(frame % 2 ? "1H_Melee_Attack_Slice_Diagonal" : "1H_Melee_Attack_Chop");
+            if (baked) baked->triggerOneShot(frame % 2 ? "attack1" : "attack2");
             attackTimer = 1.3f;
             if (sfxAttack) mixer.play(sfxAttack, {Bus::Sfx, 0.9f, 0.0f, 1.0f, false});
             if (sfxSword) mixer.play(sfxSword, {Bus::Sfx, 0.7f, 0.2f, 1.0f, false});
         }
         player.rig.setMove(moving ? 1.0f : 0.0f);
         player.rig.update(dt);
+        if (baked) { baked->setMove(moving ? 1.0f : 0.0f); baked->update(dt); }
         for (auto& e : enemies) {
             float d = std::hypot(player.pos.x - e.pos.x, player.pos.z - e.pos.z);
             if (d < 9.0f) e.yaw = std::atan2(player.pos.x - e.pos.x, player.pos.z - e.pos.z);
@@ -381,6 +427,13 @@ int main(int argc, char** argv) {
         MeshData m;
         auto drawActor = [&](Actor& act) {
             renderer.drawBlobShadow(act.pos.x, terrain.heightAt(act.pos.x, act.pos.z) + 0.04f, act.pos.z, 0.75f, 0.55f);
+            if (baked && &act == &player) {
+                for (size_t si = 0; si < baked->submeshCount(); ++si) {
+                    baked->buildSubmesh(0, si, m, 1.0f, act.yaw, act.pos);
+                    renderer.drawMesh(m, bakedMats[si].mat);
+                }
+                return;
+            }
             act.rig.buildMesh(m, 1.0f, act.yaw, act.pos);
             Material mm = charMat;
             mm.albedo = act.tex;
