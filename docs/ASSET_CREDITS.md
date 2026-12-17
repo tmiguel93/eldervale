@@ -51,3 +51,13 @@ Data de aquisicao de todos os pacotes acima: 2026-11-02.
 - Dono: incluir o texto das licencas (OFL, CC BY) e os avisos do Godot na distribuicao.
 
 Observacoes: o executavel exportado embute o motor Godot; a distribuicao deve incluir os avisos de licenca do Godot (Projeto > Licencas) **[o dono deve incluir o texto na distribuicao]**. Dependencias de codigo do backend: `docs/DEPENDENCIES.md`.
+
+**Arte realista (2026-12-17):** pipeline `tools/art/` (ver `docs/ART_PIPELINE.md`) gera `assets/characters_realistic/{warrior,mage,ranger}.glb`. Usa somente DADOS CC0 do MakeHuman/MPFB2 (o codigo GPLv3/AGPL desses projetos NAO e usado nem distribuido; so a saida) e animacoes KayKit ja creditadas acima (retargeted por script). Texturas, roupas, cabelo, olhos e acessorios sao gerados proceduralmente por codigo proprio do projeto (sem arquivo externo).
+
+| Asset | Origem (URL/fonte) | Autor | Licenca | Alteracoes | Local no repo |
+|-------|--------------------|-------|---------|------------|---------------|
+| MakeHuman base mesh (`base.obj`), targets macro/detalhe, rig `game_engine` e pesos de pele | https://github.com/makehumancommunity/mpfb2 (commit 232321450cb8f1090efb30dd70465c6749dc94d6, pasta `src/mpfb/data`) | MakeHuman Community / MPFB2 (Data Collection AB, Joel Palmius, Jonas Hauquier e outros) | CC0-1.0 (assets; `LICENSE.md` sec. C e `LICENSE.ASSETS.md`; cabecalho do `base.obj` e do `weights.game_engine.json` tambem declaram CC0). Codigo MPFB2: GPLv3 (nao usado) | Malha deformada por macros, recortada ao grupo `body`, reescalada (dm->m); pesos limitados a 4 influencias; rig convertido para glTF | assets/characters_realistic/*.glb (derivado) |
+| Clipes de animacao KayKit (idle, walk, run, ataques, cast, hit, death, dodge, etc.) retargeted para o esqueleto MakeHuman | assets/third_party/kaykit_adventurers/Knight.glb (ver linha KayKit Adventurers acima) | Kay Lousberg | CC0-1.0 | Retarget por script (`tools/art/retarget.py`) | assets/characters_realistic/*.glb |
+| Texturas, roupas, armadura, cabelo, olhos (procedurais) | codigo proprio `tools/art/*.py` | Projeto Eldervale | Proprio do projeto | n/a | assets/characters_realistic/*.glb |
+
+Nota: o repositorio `makehumancommunity/makehuman-assets` (roupas/cabelo/pele do MakeHuman) NAO estava acessivel e nenhum asset dele foi usado. Nenhum asset de comunidade sem licenca clara foi usado. Mixamo nao foi usado (EULA).

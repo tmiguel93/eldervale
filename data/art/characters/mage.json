@@ -1,0 +1,12 @@
+{"id":"mage","name":"Mago","class":"mage",
+ "body":{"gender":0.45,"age":0.62,"muscle":0.3,"weight":0.35,"height":0.55,"proportions":0.6,"details":{}},
+ "skin":{"tone":[0.84,0.66,0.55],"dirt":0.08,"stubble":0.1,"seed":7},
+ "hair":{"color":[0.62,0.6,0.58]},"eyes":{"iris":[0.15,0.45,0.60]},
+ "outfit":[
+  {"type":"boots","tall":false,"color":[0.12,0.09,0.07]},
+  {"type":"robe","color":[0.10,0.14,0.32],"trim":[0.78,0.62,0.25]},
+  {"type":"belt","color":[0.30,0.20,0.10]},
+  {"type":"gloves","color":[0.18,0.12,0.08]},
+  {"type":"hood","color":[0.08,0.11,0.26]},
+  {"type":"beard","length":0.22,"color":[0.66,0.64,0.62],"gray":0.5}
+ ]}

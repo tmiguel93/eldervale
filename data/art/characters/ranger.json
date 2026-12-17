@@ -1,0 +1,16 @@
+{"id":"ranger","name":"Patrulheiro","class":"ranger",
+ "body":{"gender":0.65,"age":0.52,"muscle":0.55,"weight":0.38,"height":0.55,"proportions":0.55,"details":{"torso/torso-vshape-incr":0.3}},
+ "skin":{"tone":[0.70,0.52,0.40],"dirt":0.3,"stubble":0.6,"scars":[[[0.07,0.93,0.075],[0.045,0.91,0.08]]],"seed":5},
+ "hair":{"color":[0.34,0.23,0.12]},"eyes":{"iris":[0.30,0.40,0.22]},
+ "outfit":[
+  {"type":"trousers","color":[0.25,0.24,0.17]},
+  {"type":"boots","tall":true,"color":[0.20,0.13,0.08]},
+  {"type":"tunic","color":[0.20,0.29,0.18],"sleeves":"long","hem":0.44},
+  {"type":"belt","color":[0.18,0.11,0.06]},
+  {"type":"bracers","color":[0.24,0.15,0.09]},
+  {"type":"gloves","color":[0.2,0.13,0.08]},
+  {"type":"cape","color":[0.20,0.25,0.15],"length":0.85},
+  {"type":"hood","color":[0.17,0.22,0.13]},
+  {"type":"quiver","color":[0.26,0.16,0.09]},
+  {"type":"beard","length":0.0,"color":[0.34,0.23,0.12]}
+ ]}

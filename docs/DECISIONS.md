@@ -407,3 +407,11 @@ Formato por decisão: ID, data, contexto, opções consideradas, escolha, conseq
 - **Consequências:** estimativa de paridade 62–102 semanas-pessoa (`docs/NATIVE_MIGRATION_PLAN.md`); rede/servidor/combate/UI/VFX/conteúdo ainda não existem no nativo; personagens "realistas sombrios" **não** têm fonte CC0 pronta (lacuna documentada no plano §5) — decisão de arte pendente. Dependências permissivas (MIT/BSD/zlib), versões em `native/THIRD_PARTY.md`.
 - **Rollback:** remover `native/` e este registro; nenhum arquivo do Godot foi alterado.
 - **Responsável/aprovação:** Proprietário do projeto; plano e cronograma pendentes de aprovação.
+
+## DEC-0043 — Arte realista: MakeHuman (dados CC0) + Blender/bpy por script; migração nativa C++ aprovada
+- **Data:** 2026-12-17
+- **Status:** APROVADA pelo proprietário (respostas "MakeHuman + Blender" e "migração completa C++" em 2026-12-17); resultado visual ainda PROTÓTIPO
+- **Contexto:** DEC-0042 deixou a fonte de arte realista em aberto; o proprietário escolheu MakeHuman + Blender e a migração completa para C++ (bgfx, Jolt, Recast, ozz, meshoptimizer, FastNoiseLite).
+- **Escolha:** `tools/art/` gera GLBs riggados (esqueleto `game_engine`, 53 juntas) a partir de dados CC0 do MPFB2 (commit 232321450cb8f1090efb30dd70465c6749dc94d6), com roupas/cabelo/texturas procedurais e 22 clipes retargetados do KayKit (CC0). Código GPL/AGPL do MakeHuman/MPFB2 não é usado nem copiado. Ver `docs/ART_PIPELINE.md` e `docs/ASSET_CREDITS.md`.
+- **Consequências:** 3 personagens (warrior/mage/ranger), 49–55 mil triângulos cada, sem LOD; qualidade de protótipo (mago com saia em sino, ranger com roupa colada, cabelo/barba blocados). Não carregados ainda no Godot nem no `native/`. `makehuman-assets` (roupas/cabelo) não é clonável: precisa de download manual no Windows ou peças modeladas no Blender.
+- **Responsável/aprovação:** Proprietário do projeto.

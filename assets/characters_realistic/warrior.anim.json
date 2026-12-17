@@ -1,0 +1,115 @@
+{
+ "fps": 24,
+ "clips": {
+  "idle": {
+   "source": "Idle",
+   "frames": 26,
+   "loop": true
+  },
+  "walk": {
+   "source": "Walking_A",
+   "frames": 26,
+   "loop": true
+  },
+  "run": {
+   "source": "Running_A",
+   "frames": 20,
+   "loop": true
+  },
+  "attack1": {
+   "source": "1H_Melee_Attack_Slice_Diagonal",
+   "frames": 25,
+   "loop": false
+  },
+  "attack2": {
+   "source": "2H_Melee_Attack_Chop",
+   "frames": 40,
+   "loop": false
+  },
+  "attack3": {
+   "source": "1H_Melee_Attack_Stab",
+   "frames": 39,
+   "loop": false
+  },
+  "cast": {
+   "source": "Spellcast_Shoot",
+   "frames": 23,
+   "loop": false
+  },
+  "cast_raise": {
+   "source": "Spellcast_Raise",
+   "frames": 51,
+   "loop": false
+  },
+  "cast_long": {
+   "source": "Spellcast_Long",
+   "frames": 61,
+   "loop": false
+  },
+  "shoot": {
+   "source": "1H_Ranged_Shoot",
+   "frames": 26,
+   "loop": false
+  },
+  "aim": {
+   "source": "2H_Ranged_Aiming",
+   "frames": 39,
+   "loop": true
+  },
+  "hit": {
+   "source": "Hit_A",
+   "frames": 17,
+   "loop": false
+  },
+  "death": {
+   "source": "Death_A",
+   "frames": 20,
+   "loop": false
+  },
+  "dodge": {
+   "source": "Dodge_Forward",
+   "frames": 10,
+   "loop": false
+  },
+  "block": {
+   "source": "Block",
+   "frames": 26,
+   "loop": true
+  },
+  "strafe_left": {
+   "source": "Running_Strafe_Left",
+   "frames": 20,
+   "loop": true
+  },
+  "strafe_right": {
+   "source": "Running_Strafe_Right",
+   "frames": 20,
+   "loop": true
+  },
+  "walk_back": {
+   "source": "Walking_Backwards",
+   "frames": 26,
+   "loop": true
+  },
+  "interact": {
+   "source": "Interact",
+   "frames": 32,
+   "loop": false
+  },
+  "cheer": {
+   "source": "Cheer",
+   "frames": 41,
+   "loop": false
+  },
+  "punch": {
+   "source": "Unarmed_Melee_Attack_Punch_A",
+   "frames": 36,
+   "loop": false
+  },
+  "jump": {
+   "source": "Jump_Full_Short",
+   "frames": 29,
+   "loop": false
+  }
+ }
+}
