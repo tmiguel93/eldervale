@@ -396,3 +396,14 @@ Formato por decisão: ID, data, contexto, opções consideradas, escolha, conseq
 - **Escolha:** `[physics] 3d/physics_engine="Jolt Physics"`. Cliente e servidor Godot devem usar o mesmo motor (o projeto compartilha `project.godot`). Sonda: `physics_engine == "Jolt Physics"` e `ClassDB.class_exists("JoltPhysicsServer3D") == true`.
 - **Verificado após a troca (Godot 4.7.2 headless):** e1 34, e2 357, e3 334, e4 258, e5_world 210, e6_classes 693, e8_scenery 252, e8_vfx 329, todos 0 falhas. Não verificado: jogo no Windows com a troca.
 - **Rollback:** remover a seção `[physics]` de `project.godot`.
+
+## DEC-0042 — Início da migração para motor nativo C++ (bgfx, Jolt, Recast/Detour, ozz, meshoptimizer, FastNoiseLite): fatia vertical 0 em `native/`
+- **Data:** 2026-12-17
+- **Status:** INICIADA por decisão do proprietário (resposta "Trocar de engine: reescrever em C++" em 2026-12-17); **plano completo e cronograma PROPOSTOS — aguardam aprovação humana**. O Godot permanece o jogo jogável.
+- **Contexto:** o proprietário pediu migração total do Eldervale (hoje Godot 4.7.2, servidor autoritativo, 20+ suítes de teste) para as ferramentas da lista DEC-0040, com Claude-Code-Game-Studios como método. DEC-0040 tinha recomendado não trocar de engine; o proprietário decidiu trocar.
+- **Opções consideradas:** (a) manter Godot e usar as bibliotecas embutidas (DEC-0040); (b) migração total imediata; (c) fatia vertical nativa mantendo o Godot jogável e decidir por evidência.
+- **Escolha:** (c) como primeira etapa da decisão do proprietário: `native/` (CMake, C++20, `FetchContent` com tags fixas) sem tocar no Godot. Fatia 0 entregue: terreno FastNoiseLite+meshoptimizer, física Jolt a 20 Hz, navegação Recast/Detour, animação ozz a partir de glTF, render bgfx, câmera isométrica igual à do Godot, dados lidos de `data/` sem cópia, 6 testes ctest.
+- **Verificado (Linux, sem GPU):** `ctest` 6/6; screenshot via Xvfb+llvmpipe (OpenGL 4.3 com shim EGL→GLX só de teste, pois a VM não tem libEGL); Godot intacto: `validate_content` 0 erros, e1 34, e2 357, e3 334, e4 258, e8_scenery 252, todos 0 falhas. **Não verificado:** Windows/MSVC, GLFW, GPU real, D3D11/Vulkan (shaderc desligado; shaders GLSL embutidos).
+- **Consequências:** estimativa de paridade 62–102 semanas-pessoa (`docs/NATIVE_MIGRATION_PLAN.md`); rede/servidor/combate/UI/VFX/conteúdo ainda não existem no nativo; personagens "realistas sombrios" **não** têm fonte CC0 pronta (lacuna documentada no plano §5) — decisão de arte pendente. Dependências permissivas (MIT/BSD/zlib), versões em `native/THIRD_PARTY.md`.
+- **Rollback:** remover `native/` e este registro; nenhum arquivo do Godot foi alterado.
+- **Responsável/aprovação:** Proprietário do projeto; plano e cronograma pendentes de aprovação.
