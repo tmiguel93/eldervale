@@ -58,6 +58,119 @@ static func build(zone: ZoneDef, theme: Dictionary, density: float = 1.0, npcs: 
 	return out
 
 
+## E9: plano base + camada do kit de vilarejo (SceneryLayers). O plano base (`build`) NAO muda; aqui so se remove do que ele
+## gerou o que a camada substitui (`drop_rules`) ou cobriria (scatter dentro da pegada de cada estrutura) e se acrescenta:
+## pecas de estruturas compostas (kind "structure", com `scale` e `keep_origin`: sem recentralizar), scatter de props e pecas fixas.
+## Estrutura ALTA que ocluiria a area jogavel e descartada (e contada em `rejected` por `layer_report`). Determinismo: mesma zona,
+## mesma densidade => mesma lista (FNV-1a por zona|regra).
+static func build_layered(zone: ZoneDef, theme: Dictionary, density: float = 1.0, npcs: NpcDirectory = null) -> Array[Dictionary]:
+	var base: Array[Dictionary] = build(zone, theme, density, npcs)
+	if zone == null or theme.is_empty():
+		return base
+	var layer: Dictionary = SceneryLayers.for_zone(zone.id)
+	if layer.is_empty():
+		return base
+	return apply_layer(zone, theme, layer, base, density, npcs)
+
+
+static func apply_layer(zone: ZoneDef, theme: Dictionary, layer: Dictionary, base: Array[Dictionary], density: float, npcs: NpcDirectory = null) -> Array[Dictionary]:
+	var dens: float = clampf(density, 0.0, 1.0)
+	var rect: Rect2 = zone_rect(zone)
+	var report: Dictionary = {"placed": [], "rejected": []}
+	var placed_structs: Array[Dictionary] = _layer_structures(zone, rect, layer, dens, report)
+	# a limpeza do plano base usa SEMPRE as estruturas da densidade maxima, para a Baixa continuar subconjunto da Alta
+	var full_structs: Array[Dictionary] = placed_structs if dens >= 1.0 else _layer_structures(zone, rect, layer, 1.0, {"placed": [], "rejected": []})
+	# 1) remove do plano base o que a camada substitui ou cobriria
+	var drop: PackedStringArray = layer.get("drop_rules", PackedStringArray()) as PackedStringArray
+	var clear_margin: float = float(layer.get("clear", 1.0))
+	var out: Array[Dictionary] = []
+	for p: Dictionary in base:
+		if drop.has(String(p["rule"])):
+			continue
+		if String(p["kind"]) == "scatter" and _covered(Vector2((p["pos"] as Vector3).x, (p["pos"] as Vector3).z), full_structs, clear_margin):
+			continue
+		out.append(p)
+	# 2) pecas das estruturas
+	for s: Dictionary in placed_structs:
+		out.append_array(_structure_placements(s))
+	# 3) scatter de props (exclusoes: as do plano base + pegada das estruturas), 4) pecas fixas
+	var ex: Dictionary = exclusions(zone, theme, npcs)
+	for s2: Dictionary in full_structs:
+		var sp: Vector3 = s2["pos"]
+		if (s2["flat_half"] as Vector2) == Vector2.ZERO:
+			(ex["circles"] as Array[Vector3]).append(Vector3(sp.x, sp.z, float(s2["radius"])))
+	for rule: Dictionary in layer.get("scatter", []):
+		for p2: Dictionary in _scatter(zone, rect, theme, rule, ex):
+			if float(p2["rank"]) < dens:
+				out.append(p2)
+	for f: Dictionary in layer.get("features", []):
+		out.append({"rule": String(f["id"]), "kind": "feature", "asset": String(f["asset"]), "pos": f["pos"] as Vector3,
+			"yaw": deg_to_rad(float(f.get("yaw", 0.0))), "height": float(f["height"]), "cls": "low", "shadow": bool(f.get("shadow", false)),
+			"rank": 0.0, "elev": float(f.get("elev", 0.0)), "light": (f.get("light", {}) as Dictionary)})
+	return out
+
+
+## Estruturas da camada que passam pela densidade e pela regra de camera: [{id, pos, yaw(graus), tag, radius, height, flat_half}].
+static func layer_structures(zone: ZoneDef, layer: Dictionary, density: float = 1.0) -> Array[Dictionary]:
+	return _layer_structures(zone, zone_rect(zone), layer, clampf(density, 0.0, 1.0), {"placed": [], "rejected": []})
+
+
+## {placed:int, rejected:Array[String] (estruturas altas descartadas pela regra de camera)} na densidade dada.
+static func layer_report(zone: ZoneDef, layer: Dictionary, density: float = 1.0) -> Dictionary:
+	var report: Dictionary = {"placed": [], "rejected": []}
+	_layer_structures(zone, zone_rect(zone), layer, clampf(density, 0.0, 1.0), report)
+	return {"placed": (report["placed"] as Array).size(), "rejected": report["rejected"]}
+
+
+static func _layer_structures(zone: ZoneDef, rect: Rect2, layer: Dictionary, dens: float, report: Dictionary) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var cat: Dictionary = SceneryStructures.catalog()
+	var play: Rect2 = rect.grow(-1.5)
+	for s: Dictionary in layer.get("structures", []):
+		if float(s.get("rank", 0.0)) >= dens and dens < 1.0:
+			continue
+		var def: Dictionary = cat.get(String(s["id"]), {}) as Dictionary
+		if def.is_empty():
+			continue
+		var pos: Vector3 = s["pos"]
+		var flat: Vector2 = def["flat_half"]
+		if flat == Vector2.ZERO and float(def["height"]) > SceneryLayers.TALL_LIMIT:
+			if casts_view_shadow_on(play, Vector2(pos.x, pos.z), float(def["height"]), float(def["radius"]) * 0.6):
+				(report["rejected"] as Array).append("%s@%s" % [String(s["id"]), str(pos)])
+				continue
+		(report["placed"] as Array).append(String(s["id"]))
+		out.append({"id": String(s["id"]), "pos": pos, "yaw": float(s.get("yaw", 0.0)), "tag": String(s.get("tag", "")),
+			"radius": float(def["radius"]), "height": float(def["height"]), "flat_half": flat})
+	return out
+
+
+static func _covered(p: Vector2, structs: Array[Dictionary], margin: float) -> bool:
+	for s: Dictionary in structs:
+		var c: Vector3 = s["pos"]
+		var fh: Vector2 = s["flat_half"]
+		if fh != Vector2.ZERO:
+			if absf(p.x - c.x) <= fh.x + margin and absf(p.y - c.z) <= fh.y + margin:
+				return true
+		elif p.distance_to(Vector2(c.x, c.z)) <= float(s["radius"]) + margin:
+			return true
+	return false
+
+
+static func _structure_placements(s: Dictionary) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var sp: Vector3 = s["pos"]
+	var syaw: float = deg_to_rad(float(s["yaw"]))
+	var basis: Basis = Basis(Vector3.UP, syaw)
+	for pt: Dictionary in SceneryStructures.parts_for(String(s["id"])):
+		var asset: String = String(pt["asset"])
+		var off: Vector3 = basis * (pt["off"] as Vector3)
+		var flat: bool = asset.get_file().begins_with("Floor_")
+		out.append({"rule": "%s:%s" % [String(s["tag"]), String(s["id"])], "kind": "structure", "asset": asset, "pos": sp + off,
+			"yaw": syaw + deg_to_rad(float(pt.get("yaw", 0.0))), "height": SceneryStructures.nominal_height(asset), "scale": float(pt.get("scale", 1.0)),
+			"keep_origin": true, "cls": "flat" if flat else "low", "shadow": not flat, "rank": 0.0, "elev": 0.0})
+	return out
+
+
 ## Resumo numerico para testes de determinismo (ordem e valores).
 static func digest(list: Array[Dictionary]) -> int:
 	var h: int = 2166136261

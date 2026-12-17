@@ -1,0 +1,2 @@
+Mines & Caves modular set - Loafbrr (https://loafbrr.itch.io/), CC0 1.0 (README.txt do set: 'LICENSE: Creative Commons 0/ CC0'). Pecas fatiadas do Modular_Mine_Set.glb por tools/import_modular_sets.py (texturas 1k ligadas aos materiais; reduzidas a 1024/512).
+License text: https://creativecommons.org/publicdomain/zero/1.0/

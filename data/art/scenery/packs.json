@@ -1,0 +1,75 @@
+{
+	"schema_version": 1,
+	"description": "Catalogo dos kits CC0 de cenario integrados no E9 (vilarejo, props de fantasia, mina, masmorra). Fonte da verdade da licenca dos pacotes: assets/ASSET_MANIFEST.json; texto/atribuicao: docs/ASSET_CREDITS.md. Testado por tests/e8_scenery/test_e9_packs.gd.",
+	"committed_budget_mb": 60,
+	"max_texture_px": 1024,
+	"packs": [
+		{
+			"id": "quaternius_village_megakit",
+			"name": "Medieval Village MegaKit [Standard]",
+			"author": "Quaternius",
+			"license": "CC0-1.0",
+			"source": "https://quaternius.com (zip local: tools/Medieval Village MegaKit[Standard].zip, gitignorado)",
+			"models": 52,
+			"format": "gltf+bin, texturas PNG reduzidas (cor/normal 1024 px, ORM 512 px)",
+			"importer": "tools/import_scenery_packs.py",
+			"use": "casas modulares (paredes, cantos, telhados, empenas, chamines), cercas, carroca, caixote, calcada",
+			"structures": ["house_hut", "house_small", "house_medium", "house_long", "house_hall", "farm_yard", "cart_stop", "fence_run", "street_x", "street_z"]
+		},
+		{
+			"id": "quaternius_fantasy_props_megakit",
+			"name": "Fantasy Props MegaKit [Standard]",
+			"author": "Quaternius",
+			"license": "CC0-1.0",
+			"source": "https://quaternius.com (zip local: tools/Fantasy Props MegaKit[Standard].zip, gitignorado)",
+			"models": 57,
+			"format": "gltf+bin, texturas PNG reduzidas (cor/normal 1024 px, ORM 512 px)",
+			"importer": "tools/import_scenery_packs.py",
+			"use": "barracas de mercado, barris, caixas, baus, mesas, bancos, tochas, velas, bigorna, bonecos de treino, ferramentas",
+			"structures": ["stall_market", "stall_market_b", "camp", "smithy_yard", "farm_yard", "cart_stop"]
+		},
+		{
+			"id": "loafbrr_mines_caves",
+			"name": "Mines & Caves modular set",
+			"author": "Loafbrr",
+			"license": "CC0-1.0",
+			"source": "https://loafbrr.itch.io/ (zip local: tools/MinesAndCaves_Set_blend_gltf_fbx.zip, gitignorado)",
+			"models": 62,
+			"format": "gltf+bin fatiados do Modular_Mine_Set.glb; texturas 1k ligadas aos materiais (cor/normal 1024 px, ARM 512 px)",
+			"importer": "tools/import_modular_sets.py",
+			"use": "mina/caverna: paredes de rocha, tuneis, trilhos, vagonetas, escoras, escadas, plataformas",
+			"structures": ["mine_entrance", "mine_tunnel", "cave_face", "mine_rail_line"]
+		},
+		{
+			"id": "loafbrr_dungeon_tiles",
+			"name": "Modular Dungeon Tiles",
+			"author": "Loafbrr",
+			"license": "CC0-1.0",
+			"source": "https://loafbrr.itch.io/ (zip local: tools/ModularDungeonTiles_Blend_fbx__gltf.zip, gitignorado)",
+			"models": 21,
+			"format": "gltf+bin fatiados de ModularDungeonTiles.gltf; texturas extraidas (cor/normal 1024 px, rugosidade 512 px); cor base dessaturada/escurecida (era laranja vivo)",
+			"importer": "tools/import_modular_sets.py",
+			"use": "masmorra: paredes, pilares, plataformas/escadas, restos de piso",
+			"structures": ["dungeon_hall", "dungeon_stairs"]
+		}
+	],
+	"local_only": [
+		{"name": "Castel Pack", "reason": "licenca desconhecida/restrita"},
+		{"name": "FMP2023Scene", "reason": "licenca desconhecida/restrita"},
+		{"name": "HighLandsFantasyBuildings", "reason": "licenca desconhecida/restrita"},
+		{"name": "MedievalWeapons", "reason": "licenca desconhecida/restrita"},
+		{"name": "Meshes", "reason": "licenca desconhecida/restrita"},
+		{"name": "SG_Environment_Asset_Pack", "reason": "licenca desconhecida/restrita"},
+		{"name": "soiTavern_fbx", "reason": "licenca desconhecida/restrita"},
+		{"name": "modular_temple_collection", "reason": "licenca desconhecida/restrita"},
+		{"name": "Icons", "reason": "licenca desconhecida/restrita"},
+		{"name": "Textures", "reason": "licenca desconhecida/restrita"},
+		{"name": "10 Medieval Tracks Music pack (AlkaKrab)", "reason": "licenca nao permite redistribuicao em repositorio open-source"},
+		{"name": "Boss Battle Music Pack Vol. 2 (AlkaKrab)", "reason": "licenca nao permite redistribuicao em repositorio open-source"},
+		{"name": "Viking Folk Music Pack (AlkaKrab)", "reason": "licenca nao permite redistribuicao em repositorio open-source; so trilha LOCAL opcional (E8.5), nunca versionada"}
+	],
+	"local_only_dir": "assets/third_party/local_only/",
+	"ignored_packs": [
+		{"name": "Modular SciFi MegaKit [Standard]", "reason": "CC0, mas fora de tema (ficcao cientifica)"}
+	]
+}

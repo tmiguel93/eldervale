@@ -1,0 +1,2 @@
+Modular Dungeon Tiles - Loafbrr (https://loafbrr.itch.io/), CC0 1.0 (README.txt do set: 'LICENSE: Creative Commons 0/ CC0'). Pecas fatiadas de ModularDungeonTiles.gltf por tools/import_modular_sets.py (texturas extraidas e reduzidas a 1024/512; cor base dessaturada e escurecida: de laranja vivo para pedra cinza-quente).
+License text: https://creativecommons.org/publicdomain/zero/1.0/

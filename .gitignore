@@ -61,3 +61,10 @@ backend/.data/
 
 # Gerado por tools/build_windows.py antes de exportar (id de build embutido)
 /build_info.json
+
+# Quaternius Asset License (QAL): nao redistribuir os assets como tal; repositorio publico => manter fora do git (extrair dos zips locais em tools/)
+assets/third_party/quaternius_bestiary/
+# Packs com licenca que proibe redistribuir / desconhecida: ficam so locais
+assets/third_party/local_only/
+*.rar
+*.unitypackage

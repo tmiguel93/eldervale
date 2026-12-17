@@ -119,7 +119,7 @@ static func decorate(zone_root: Node3D, zone: ZoneDef, quality: int, npcs: NpcDi
 		_hide_walls(zone_root)
 	_skin_props(zone_root, zone, theme, stats)
 	_skin_portals(zone_root, zone, theme, lights, stats)
-	var plan: Array[Dictionary] = SceneryPlan.build(zone, theme, float(q["decor_density"]), npcs)
+	var plan: Array[Dictionary] = SceneryPlan.build_layered(zone, theme, float(q["decor_density"]), npcs)
 	_build_decor(decor, plan, float(q["view_distance"]), lights, stats)
 	for l: OmniLight3D in lights:
 		l.add_to_group(LIGHT_GROUP)
@@ -399,7 +399,12 @@ static func _build_decor(decor: Node3D, plan: Array[Dictionary], view_distance: 
 			_add_feature(features, info, p, s, lights)
 			stats["features"] = int(stats["features"]) + 1
 			continue
-		var xf: Transform3D = placement_xf(info, pos, float(p["yaw"]), Vector3.ONE * s)
+		var xf: Transform3D
+		if bool(p.get("keep_origin", false)):
+			# E9: peca modular de estrutura composta: pivo e escala NATIVOS (sem recentralizar nem escalar por altura)
+			xf = Transform3D(Basis(Vector3.UP, float(p["yaw"])) * Basis.from_scale(Vector3.ONE * float(p.get("scale", 1.0))), pos)
+		else:
+			xf = placement_xf(info, pos, float(p["yaw"]), Vector3.ONE * s)
 		var cell: Vector2i = Vector2i(int(floor(pos.x / CELL_SIZE)), int(floor(pos.z / CELL_SIZE)))
 		var key: String = "%s|%d|%d|%d" % [String(p["asset"]), cell.x, cell.y, 1 if bool(p["shadow"]) else 0]
 		if not groups.has(key):

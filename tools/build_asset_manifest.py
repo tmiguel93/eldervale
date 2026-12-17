@@ -23,11 +23,16 @@ PACKAGES = {
     "quaternius_knight": ("Quaternius Animated Knight Pack", "Quaternius", "https://quaternius.com/packs/knightcharacter.html (via github.com/trebeljahr/quaternius-showcase)", "CC0-1.0"),
     "quaternius_nature": ("Quaternius Ultimate Nature Pack", "Quaternius", "https://quaternius.com/packs/ultimatenature.html (via github.com/trebeljahr/quaternius-showcase)", "CC0-1.0"),
     "quaternius_medieval_village": ("Quaternius Medieval Village Pack", "Quaternius", "https://quaternius.com/packs/medievalvillage.html (via github.com/trebeljahr/quaternius-showcase)", "CC0-1.0"),
+    "quaternius_village_megakit": ("Quaternius Medieval Village MegaKit [Standard] (subset)", "Quaternius", "https://quaternius.com (Medieval Village MegaKit [Standard]; zip local em tools/)", "CC0-1.0"),
+    "quaternius_fantasy_props_megakit": ("Quaternius Fantasy Props MegaKit [Standard] (subset)", "Quaternius", "https://quaternius.com (Fantasy Props MegaKit [Standard]; zip local em tools/)", "CC0-1.0"),
+    "loafbrr_mines_caves": ("Loafbrr Mines & Caves modular set (pecas fatiadas)", "Loafbrr", "https://loafbrr.itch.io/ (Mines & Caves set; zip local em tools/)", "CC0-1.0"),
+    "loafbrr_dungeon_tiles": ("Loafbrr Modular Dungeon Tiles (pecas fatiadas)", "Loafbrr", "https://loafbrr.itch.io/ (Modular Dungeon Tiles; zip local em tools/)", "CC0-1.0"),
     "quaternius_medieval_buildings": ("Quaternius Modular Medieval Building Pack", "Quaternius", "https://quaternius.com/packs/modularmedievalbuildings.html (via github.com/trebeljahr/quaternius-showcase)", "CC0-1.0"),
     "quaternius_rpg_items": ("Quaternius Ultimate RPG Pack", "Quaternius", "https://quaternius.com/packs/ultimaterpg.html (via github.com/trebeljahr/quaternius-showcase)", "CC0-1.0"),
     "quaternius_survival": ("Quaternius Survival Pack", "Quaternius", "https://quaternius.com/packs/survival.html (via github.com/trebeljahr/quaternius-showcase)", "CC0-1.0"),
     "quaternius_rts": ("Quaternius Ultimate Fantasy RTS", "Quaternius", "https://quaternius.com/packs/ultimatefantasyrts.html (via github.com/trebeljahr/quaternius-showcase)", "CC0-1.0"),
     "quaternius_modular_dungeon": ("Quaternius Modular Dungeon Pack", "Quaternius", "https://quaternius.com/packs/medievaldungeon.html (via github.com/trebeljahr/quaternius-showcase)", "CC0-1.0"),
+    "quaternius_outfits_fantasy": ("Quaternius Modular Character Outfits - Fantasy (13 pecas Male Peasant/Ranger; texturas reduzidas)", "Quaternius", "https://quaternius.com (pacote 'Modular Character Outfits - Fantasy', versao Standard gratuita)", "CC0-1.0"),
     "kenney_mini_arena": ("Kenney Mini Arena 1.0 (from Starter-Kit-Basic-Scene)", "Kenney (credit: Tony Schaer)", "https://github.com/KenneyNL/Starter-Kit-Basic-Scene", "CC0-1.0"),
     "kenney_starter_kits": ("Kenney Starter Kits (sprites + SFX)", "Kenney", "https://github.com/KenneyNL (Starter-Kit-3D-Platformer, -FPS, -City-Builder, -Racing)", "CC0-1.0"),
     "oculus_audio_pack": ("Oculus Audio Pack 01 (subset)", "Oculus VR, LLC", "https://github.com/facebookincubator/Meta-open-sound (corpora/oculus-audio-pack)", "CC-BY-4.0"),
@@ -48,6 +53,8 @@ def tags_for(pkg, rel, name):
         t = ["character", "animal", "animated", "rig:quaternius-animal"] + (["enemy", "beast", "wolf"] if n == "wolf" else ["enemy-candidate"] if n in ("fox", "husky", "stag") else [])
     elif pkg == "quaternius_easy_enemies":
         t = ["character", "enemy", "beast", "animated"]
+    elif pkg == "quaternius_outfits_fantasy":
+        t = ["character-part", "outfit", "skinned", "rig:quaternius-ue-65", "used-by:tools/art/build_quaternius.py"]
     elif pkg == "quaternius_knight":
         t = ["character", "animated", "class:warrior-alt", "rig:quaternius-human"]
     elif pkg == "kenney_mini_arena" and n == "character-soldier":
@@ -58,6 +65,14 @@ def tags_for(pkg, rel, name):
         t = ["prop"] + (["fire", "light"] if has("torch|bonfire") else [])
     elif pkg in ("quaternius_nature",):
         t = ["env"] + [k for k, rx in (("tree", "tree"), ("pine", "pine"), ("snow", "snow"), ("rock", "rock"), ("bush", "bush"), ("dead", "dead"), ("log", "log|stump"), ("foliage", "grass|plant|flowers")) if re.search(rx, n)]
+    elif pkg == "quaternius_village_megakit":
+        t = ["env", "village", "modular"] + [k for k, rx in (("wall", "^wall|^corner"), ("roof", "^roof"), ("door", "^door"), ("window", "^window"), ("floor", "^floor"), ("fence", "fence"), ("prop", "^prop|^stairs|^balcony")) if re.search(rx, n)]
+    elif pkg == "quaternius_fantasy_props_megakit":
+        t = ["prop", "fantasy"] + [k for k, rx in (("container", "barrel|crate|chest|bag|pouch"), ("furniture", "table|chair|stool|bench|bed|shelf|cabinet|bookcase|workbench|stall"), ("light", "torch|candle|lantern"), ("smith", "anvil|whetstone"), ("weapon", "sword|axe|pickaxe|shield|weaponstand|dummy"), ("food", "apple|carrot|mug|plate|fork")) if re.search(rx, n)]
+    elif pkg == "loafbrr_mines_caves":
+        t = ["env", "mine", "cave", "modular"] + [k for k, rx in (("wall", "^wall|^panel|^ramp"), ("ground", "^ground"), ("tunnel", "^tunnel"), ("rock", "rocks|pillar"), ("rail", "^rail|cart|ladder"), ("support", "^beam|^post|platform")) if re.search(rx, n)]
+    elif pkg == "loafbrr_dungeon_tiles":
+        t = ["env", "dungeon", "modular"] + [k for k, rx in (("wall", "^wall|^decor_wall"), ("pillar", "^pillar"), ("floor", "floor"), ("platform", "^platform")) if re.search(rx, n)]
     elif pkg == "quaternius_rts":
         t = ["env"] + [k for k, rx in (("wall", "wall"), ("tower", "tower"), ("house", "house|town|barracks|storage|temple|wonder|dock"), ("tree", "tree"), ("rock", "rock|mountain|mine|gold"), ("prop", "crate|barrel|logs")) if re.search(rx, n)]
     elif pkg in ("quaternius_medieval_village", "quaternius_medieval_buildings", "quaternius_modular_dungeon", "kenney_mini_arena"):
@@ -76,6 +91,14 @@ def main():
     for pkg in sorted(os.listdir(TP)):
         pdir = os.path.join(TP, pkg)
         if not os.path.isdir(pdir):
+            continue
+        if pkg not in PACKAGES:
+            print("AVISO: pasta sem pacote registrado (local-only ou nao creditada): ignorada ->", pkg)
+            continue
+        if pkg == "quaternius_bestiary":
+            continue  # Quaternius Asset License (QAL): so local, nunca versionado nem listado no manifesto
+        if pkg not in PACKAGES:
+            print("AVISO: pacote sem entrada em PACKAGES, ignorado:", pkg)
             continue
         for dp, _, fs in os.walk(pdir):
             for f in sorted(fs):

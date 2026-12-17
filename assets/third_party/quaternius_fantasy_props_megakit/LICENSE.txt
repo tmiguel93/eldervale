@@ -1,0 +1,2 @@
+Fantasy Props MegaKit [Standard] - Quaternius (https://quaternius.com), CC0 1.0 Universal (public domain). Subset converted by tools/import_scenery_packs.py (textures reduced to 1024/512 px; glTF image uris rewritten).
+License text: https://creativecommons.org/publicdomain/zero/1.0/

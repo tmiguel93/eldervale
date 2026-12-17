@@ -1,18 +1,1 @@
-{"id":"warrior","name":"Guerreiro","class":"warrior",
- "body":{"gender":1.0,"age":0.58,"muscle":0.95,"weight":0.62,"height":0.5,"proportions":0.5,
-  "details":{"torso/torso-vshape-incr":0.6,"torso/torso-muscle-pectoral-incr":0.5}},
- "skin":{"tone":[0.74,0.54,0.42],"dirt":0.35,"stubble":0.5,"scars":[[[0.02,0.945,0.07],[0.05,0.915,0.075]],[[0.06,0.74,0.09],[-0.05,0.66,0.1]]],"seed":3},
- "hair":{"color":[0.30,0.18,0.09]},"eyes":{"iris":[0.30,0.36,0.40]},
- "outfit":[
-  {"type":"trousers","color":[0.22,0.19,0.15]},
-  {"type":"boots","tall":true,"color":[0.17,0.11,0.07]},
-  {"type":"tunic","color":[0.45,0.09,0.07],"sleeves":"short","hem":0.50},
-  {"type":"cuirass","color":[0.5,0.5,0.54],"rust":0.3},
-  {"type":"belt","color":[0.15,0.09,0.05]},
-  {"type":"bracers","color":[0.2,0.12,0.07]},
-  {"type":"gloves","color":[0.2,0.12,0.07]},
-  {"type":"fur_mantle","color":[0.3,0.22,0.16]},
-  {"type":"pauldrons","color":[0.48,0.48,0.52],"rust":0.35},
-  {"type":"hair","style":"long","length":0.32,"color":[0.30,0.18,0.09]},
-  {"type":"beard","length":0.09,"color":[0.30,0.18,0.09]}
- ]}
+{"id": "warrior", "name": "Guerreiro", "class": "warrior", "body": {"gender": 1.0, "age": 0.58, "muscle": 0.95, "weight": 0.62, "height": 0.5, "proportions": 0.5, "details": {"torso/torso-vshape-incr": 0.6, "torso/torso-muscle-pectoral-incr": 0.5}}, "skin": {"tone": [0.74, 0.54, 0.42], "dirt": 0.35, "stubble": 0.5, "scars": [[[0.02, 0.945, 0.07], [0.05, 0.915, 0.075]], [[0.06, 0.74, 0.09], [-0.05, 0.66, 0.1]]], "seed": 3}, "hair": {"color": [0.3, 0.18, 0.09]}, "eyes": {"iris": [0.3, 0.36, 0.4]}, "outfit": [{"type": "trousers", "color": [0.22, 0.19, 0.15]}, {"type": "boots", "tall": true, "color": [0.17, 0.11, 0.07]}, {"type": "tunic", "color": [0.45, 0.09, 0.07], "sleeves": "short", "hem": 0.5}, {"type": "cuirass", "color": [0.5, 0.5, 0.54], "rust": 0.3}, {"type": "belt", "color": [0.15, 0.09, 0.05]}, {"type": "bracers", "color": [0.2, 0.12, 0.07]}, {"type": "gloves", "color": [0.2, 0.12, 0.07]}, {"type": "fur_mantle", "color": [0.3, 0.22, 0.16]}, {"type": "pauldrons", "color": [0.48, 0.48, 0.52], "rust": 0.35}, {"type": "hair", "style": "long", "length": 0.32, "color": [0.3, 0.18, 0.09]}, {"type": "beard", "length": 0.09, "color": [0.3, 0.18, 0.09]}], "quaternius": {"head_scale": 1.12, "head_offset": [0, -0.005, 0.03], "head_ratio": 0.4, "procedural": [{"type": "hair", "style": "short", "color": [0.22, 0.13, 0.07]}], "parts": [{"part": "Male_Peasant_Arms", "tint": {"mult": [0.52, 0.14, 0.1], "sat": 0.9, "wear": 0.18}}, {"part": "Male_Peasant_Body", "tint": {"mult": [0.52, 0.14, 0.1], "sat": 0.9, "wear": 0.18}}, {"part": "Male_Peasant_Legs", "tint": {"mult": [0.45, 0.42, 0.4], "sat": 0.5, "wear": 0.18}}, {"part": "Male_Peasant_Feet", "tint": {"mult": [0.42, 0.36, 0.3], "sat": 0.6, "wear": 0.18}, "ratio": 0.6}, {"part": "Male_Ranger_Body_Belts", "tint": {"mult": [0.45, 0.4, 0.36], "sat": 0.6, "wear": 0.18}}, {"part": "Male_Ranger_Acc_Pauldron", "tint": {"mult": [0.62, 0.64, 0.7], "sat": 0.4, "wear": 0.18, "lift": 0.18}, "ratio": 0.7}, {"part": "Male_Ranger_Acc_Pauldron", "tint": {"mult": [0.62, 0.64, 0.7], "sat": 0.4, "wear": 0.18, "lift": 0.18}, "ratio": 0.7, "mirror": true}], "lod1_ratio": 0.35}}

@@ -82,6 +82,12 @@ export function usedModels(root, mf) {
     for (const m of text.matchAll(/["'](model\.[a-z0-9_.]+)["']/g)) if (mf.byId.has(m[1])) add(mf.byId.get(m[1]), rel);
   }
   for (const p of sceneryAssets(root)) add(p, "scenery_theme.gd");
+  // E9: kits CC0 catalogados em data/art/scenery/packs.json (montagens por SceneryStructures, que compoe caminhos em runtime): todos os modelos contam como usados
+  const cat = join(root, "data", "art", "scenery", "packs.json");
+  if (existsSync(cat)) {
+    const ids = new Set((JSON.parse(readFileSync(cat, "utf8")).packs ?? []).map((p) => p.id));
+    for (const [p, info] of mf.byPath) if (ids.has(info.package)) add(p, "data/art/scenery/packs.json");
+  }
   return used;
 }
 

@@ -1,12 +1,1 @@
-{"id":"mage","name":"Mago","class":"mage",
- "body":{"gender":0.45,"age":0.62,"muscle":0.3,"weight":0.35,"height":0.55,"proportions":0.6,"details":{}},
- "skin":{"tone":[0.84,0.66,0.55],"dirt":0.08,"stubble":0.1,"seed":7},
- "hair":{"color":[0.62,0.6,0.58]},"eyes":{"iris":[0.15,0.45,0.60]},
- "outfit":[
-  {"type":"boots","tall":false,"color":[0.12,0.09,0.07]},
-  {"type":"robe","color":[0.10,0.14,0.32],"trim":[0.78,0.62,0.25]},
-  {"type":"belt","color":[0.30,0.20,0.10]},
-  {"type":"gloves","color":[0.18,0.12,0.08]},
-  {"type":"hood","color":[0.08,0.11,0.26]},
-  {"type":"beard","length":0.22,"color":[0.66,0.64,0.62],"gray":0.5}
- ]}
+{"id": "mage", "name": "Mago", "class": "mage", "body": {"gender": 0.45, "age": 0.62, "muscle": 0.3, "weight": 0.35, "height": 0.55, "proportions": 0.6, "details": {}}, "skin": {"tone": [0.84, 0.66, 0.55], "dirt": 0.08, "stubble": 0.1, "seed": 7}, "hair": {"color": [0.62, 0.6, 0.58]}, "eyes": {"iris": [0.15, 0.45, 0.6]}, "outfit": [{"type": "boots", "tall": false, "color": [0.12, 0.09, 0.07]}, {"type": "robe", "color": [0.1, 0.14, 0.32], "trim": [0.78, 0.62, 0.25]}, {"type": "belt", "color": [0.3, 0.2, 0.1]}, {"type": "gloves", "color": [0.18, 0.12, 0.08]}, {"type": "hood", "color": [0.08, 0.11, 0.26]}, {"type": "beard", "length": 0.22, "color": [0.66, 0.64, 0.62], "gray": 0.5}], "quaternius": {"head_scale": 1.12, "head_offset": [0, -0.005, 0.03], "head_ratio": 0.4, "procedural": [{"type": "beard", "length": 0.16, "color": [0.66, 0.64, 0.62], "gray": 0.5}], "parts": [{"part": "Male_Peasant_Arms", "tint": {"mult": [0.22, 0.25, 0.55], "sat": 0.8, "wear": 0.18}}, {"part": "Male_Peasant_Body", "tint": {"mult": [0.22, 0.25, 0.55], "sat": 0.8, "wear": 0.18}}, {"part": "Male_Peasant_Legs", "tint": {"mult": [0.3, 0.28, 0.34], "sat": 0.5, "wear": 0.18}}, {"part": "Male_Peasant_Feet", "tint": {"mult": [0.3, 0.26, 0.24], "sat": 0.5, "wear": 0.18}, "ratio": 0.6}, {"part": "Male_Ranger_Body_Belts", "tint": {"mult": [0.62, 0.5, 0.3], "sat": 0.7, "wear": 0.18}}, {"part": "Male_Ranger_Head_Hood", "tint": {"mult": [0.45, 0.38, 0.8], "sat": 0.9, "wear": 0.18}}], "lod1_ratio": 0.35}}

@@ -1,16 +1,1 @@
-{"id":"ranger","name":"Patrulheiro","class":"ranger",
- "body":{"gender":0.65,"age":0.52,"muscle":0.55,"weight":0.38,"height":0.55,"proportions":0.55,"details":{"torso/torso-vshape-incr":0.3}},
- "skin":{"tone":[0.70,0.52,0.40],"dirt":0.3,"stubble":0.6,"scars":[[[0.07,0.93,0.075],[0.045,0.91,0.08]]],"seed":5},
- "hair":{"color":[0.34,0.23,0.12]},"eyes":{"iris":[0.30,0.40,0.22]},
- "outfit":[
-  {"type":"trousers","color":[0.25,0.24,0.17]},
-  {"type":"boots","tall":true,"color":[0.20,0.13,0.08]},
-  {"type":"tunic","color":[0.20,0.29,0.18],"sleeves":"long","hem":0.44},
-  {"type":"belt","color":[0.18,0.11,0.06]},
-  {"type":"bracers","color":[0.24,0.15,0.09]},
-  {"type":"gloves","color":[0.2,0.13,0.08]},
-  {"type":"cape","color":[0.20,0.25,0.15],"length":0.85},
-  {"type":"hood","color":[0.17,0.22,0.13]},
-  {"type":"quiver","color":[0.26,0.16,0.09]},
-  {"type":"beard","length":0.0,"color":[0.34,0.23,0.12]}
- ]}
+{"id": "ranger", "name": "Patrulheiro", "class": "ranger", "body": {"gender": 0.65, "age": 0.52, "muscle": 0.55, "weight": 0.38, "height": 0.55, "proportions": 0.55, "details": {"torso/torso-vshape-incr": 0.3}}, "skin": {"tone": [0.7, 0.52, 0.4], "dirt": 0.3, "stubble": 0.6, "scars": [[[0.07, 0.93, 0.075], [0.045, 0.91, 0.08]]], "seed": 5}, "hair": {"color": [0.34, 0.23, 0.12]}, "eyes": {"iris": [0.3, 0.4, 0.22]}, "outfit": [{"type": "trousers", "color": [0.25, 0.24, 0.17]}, {"type": "boots", "tall": true, "color": [0.2, 0.13, 0.08]}, {"type": "tunic", "color": [0.2, 0.29, 0.18], "sleeves": "long", "hem": 0.44}, {"type": "belt", "color": [0.18, 0.11, 0.06]}, {"type": "bracers", "color": [0.24, 0.15, 0.09]}, {"type": "gloves", "color": [0.2, 0.13, 0.08]}, {"type": "cape", "color": [0.2, 0.25, 0.15], "length": 0.85}, {"type": "hood", "color": [0.17, 0.22, 0.13]}, {"type": "quiver", "color": [0.26, 0.16, 0.09]}, {"type": "beard", "length": 0.0, "color": [0.34, 0.23, 0.12]}], "quaternius": {"head_scale": 1.12, "procedural": [], "parts": [{"part": "Male_Ranger_Arms", "tint": {"mult": [0.451, 0.5084, 0.369], "sat": 0.6, "wear": 0.18}, "drop_bones": ["hand_", "index_", "middle_", "ring_", "pinky_", "thumb_"]}, {"part": "Male_Ranger_Arms_Bracer", "tint": {"mult": [0.5084, 0.451, 0.39359999999999995], "sat": 0.6, "wear": 0.18}, "ratio": 0.9, "lock_border": false, "sloppy": false, "weld_uv": true}, {"part": "Male_Ranger_Body", "tint": {"mult": [0.451, 0.5084, 0.369], "sat": 0.6, "wear": 0.18}}, {"part": "Male_Ranger_Body_Belts", "tint": {"mult": [0.49199999999999994, 0.41, 0.328], "sat": 0.6, "wear": 0.18}}, {"part": "Male_Ranger_Feet_Boots", "tint": {"mult": [0.41, 0.3444, 0.2788], "sat": 0.6, "wear": 0.18}, "ratio": 0.35}, {"part": "Male_Ranger_Head_Hood", "tint": {"mult": [0.3444, 0.41, 0.287], "sat": 0.6, "wear": 0.18}}, {"part": "Male_Ranger_Legs", "tint": {"mult": [0.41, 0.4264, 0.328], "sat": 0.6, "wear": 0.18}}, {"part": "Male_Ranger_Acc_Pauldron", "tint": {"mult": [0.8, 0.8, 0.82], "sat": 0.5, "wear": 0.18, "lift": 0.18}, "ratio": 0.6}], "lod1_ratio": 0.35, "head_offset": [0, -0.005, 0.03], "head_ratio": 0.4}}

@@ -4,7 +4,7 @@
  "counts": {
   "icon": 740,
   "font": 10,
-  "model": 612,
+  "model": 817,
   "audio": 230,
   "vfx": 5
  },
@@ -79,6 +79,34 @@
    "license": "CC0-1.0",
    "license_file": "assets/third_party/quaternius_medieval_village/LICENSE.txt"
   },
+  "quaternius_village_megakit": {
+   "name": "Quaternius Medieval Village MegaKit [Standard] (subset)",
+   "author": "Quaternius",
+   "source": "https://quaternius.com (Medieval Village MegaKit [Standard]; zip local em tools/)",
+   "license": "CC0-1.0",
+   "license_file": "assets/third_party/quaternius_village_megakit/LICENSE.txt"
+  },
+  "quaternius_fantasy_props_megakit": {
+   "name": "Quaternius Fantasy Props MegaKit [Standard] (subset)",
+   "author": "Quaternius",
+   "source": "https://quaternius.com (Fantasy Props MegaKit [Standard]; zip local em tools/)",
+   "license": "CC0-1.0",
+   "license_file": "assets/third_party/quaternius_fantasy_props_megakit/LICENSE.txt"
+  },
+  "loafbrr_mines_caves": {
+   "name": "Loafbrr Mines & Caves modular set (pecas fatiadas)",
+   "author": "Loafbrr",
+   "source": "https://loafbrr.itch.io/ (Mines & Caves set; zip local em tools/)",
+   "license": "CC0-1.0",
+   "license_file": "assets/third_party/loafbrr_mines_caves/LICENSE.txt"
+  },
+  "loafbrr_dungeon_tiles": {
+   "name": "Loafbrr Modular Dungeon Tiles (pecas fatiadas)",
+   "author": "Loafbrr",
+   "source": "https://loafbrr.itch.io/ (Modular Dungeon Tiles; zip local em tools/)",
+   "license": "CC0-1.0",
+   "license_file": "assets/third_party/loafbrr_dungeon_tiles/LICENSE.txt"
+  },
   "quaternius_medieval_buildings": {
    "name": "Quaternius Modular Medieval Building Pack",
    "author": "Quaternius",
@@ -113,6 +141,13 @@
    "source": "https://quaternius.com/packs/medievaldungeon.html (via github.com/trebeljahr/quaternius-showcase)",
    "license": "CC0-1.0",
    "license_file": "assets/third_party/quaternius_modular_dungeon/LICENSE.txt"
+  },
+  "quaternius_outfits_fantasy": {
+   "name": "Quaternius Modular Character Outfits - Fantasy (13 pecas Male Peasant/Ranger; texturas reduzidas)",
+   "author": "Quaternius",
+   "source": "https://quaternius.com (pacote 'Modular Character Outfits - Fantasy', versao Standard gratuita)",
+   "license": "CC0-1.0",
+   "license_file": "assets/third_party/quaternius_outfits_fantasy/LICENSE.txt"
   },
   "kenney_mini_arena": {
    "name": "Kenney Mini Arena 1.0 (from Starter-Kit-Basic-Scene)",
@@ -11805,6 +11840,1064 @@
     "particle-texture"
    ]
   },
+  "model.loafbrr_dungeon_tiles.decor_floorbricks_1": {
+   "path": "assets/third_party/loafbrr_dungeon_tiles/Decor_FloorBricks_1.gltf",
+   "category": "model",
+   "package": "loafbrr_dungeon_tiles",
+   "license": "CC0-1.0",
+   "tags": [
+    "env",
+    "dungeon",
+    "modular",
+    "floor"
+   ]
+  },
+  "model.loafbrr_dungeon_tiles.decor_floorbricks_2": {
+   "path": "assets/third_party/loafbrr_dungeon_tiles/Decor_FloorBricks_2.gltf",
+   "category": "model",
+   "package": "loafbrr_dungeon_tiles",
+   "license": "CC0-1.0",
+   "tags": [
+    "env",
+    "dungeon",
+    "modular",
+    "floor"
+   ]
+  },
+  "model.loafbrr_dungeon_tiles.decor_floorbricks_3": {
+   "path": "assets/third_party/loafbrr_dungeon_tiles/Decor_FloorBricks_3.gltf",
+   "category": "model",
+   "package": "loafbrr_dungeon_tiles",
+   "license": "CC0-1.0",
+   "tags": [
+    "env",
+    "dungeon",
+    "modular",
+    "floor"
+   ]
+  },
+  "model.loafbrr_dungeon_tiles.decor_wallpanel_1": {
+   "path": "assets/third_party/loafbrr_dungeon_tiles/Decor_WallPanel_1.gltf",
+   "category": "model",
+   "package": "loafbrr_dungeon_tiles",
+   "license": "CC0-1.0",
+   "tags": [
+    "env",
+    "dungeon",
+    "modular",
+    "wall"
+   ]
+  },
+  "model.loafbrr_dungeon_tiles.decor_wallpanel_entrance_1": {
+   "path": "assets/third_party/loafbrr_dungeon_tiles/Decor_WallPanel_Entrance_1.gltf",
+   "category": "model",
+   "package": "loafbrr_dungeon_tiles",
+   "license": "CC0-1.0",
+   "tags": [
+    "env",
+    "dungeon",
+    "modular",
+    "wall"
+   ]
+  },
+  "model.loafbrr_dungeon_tiles.decor_wallpanel_window_1": {
+   "path": "assets/third_party/loafbrr_dungeon_tiles/Decor_WallPanel_Window_1.gltf",
+   "category": "model",
+   "package": "loafbrr_dungeon_tiles",
+   "license": "CC0-1.0",
+   "tags": [
+    "env",
+    "dungeon",
+    "modular",
+    "wall"
+   ]
+  },
+  "model.loafbrr_dungeon_tiles.pillar_a_1": {
+   "path": "assets/third_party/loafbrr_dungeon_tiles/Pillar_A_1.gltf",
+   "category": "model",
+   "package": "loafbrr_dungeon_tiles",
+   "license": "CC0-1.0",
+   "tags": [
+    "env",
+    "dungeon",
+    "modular",
+    "pillar"
+   ]
+  },
+  "model.loafbrr_dungeon_tiles.pillar_b_2": {
+   "path": "assets/third_party/loafbrr_dungeon_tiles/Pillar_B_2.gltf",
+   "category": "model",
+   "package": "loafbrr_dungeon_tiles",
+   "license": "CC0-1.0",
+   "tags": [
+    "env",
+    "dungeon",
+    "modular",
+    "pillar"
+   ]
+  },
+  "model.loafbrr_dungeon_tiles.pillar_c_1": {
+   "path": "assets/third_party/loafbrr_dungeon_tiles/Pillar_C_1.gltf",
+   "category": "model",
+   "package": "loafbrr_dungeon_tiles",
+   "license": "CC0-1.0",
+   "tags": [
+    "env",
+    "dungeon",
+    "modular",
+    "pillar"
+   ]
+  },
+  "model.loafbrr_dungeon_tiles.pillar_d_1": {
+   "path": "assets/third_party/loafbrr_dungeon_tiles/Pillar_D_1.gltf",
+   "category": "model",
+   "package": "loafbrr_dungeon_tiles",
+   "license": "CC0-1.0",
+   "tags": [
+    "env",
+    "dungeon",
+    "modular",
+    "pillar"
+   ]
+  },
+  "model.loafbrr_dungeon_tiles.pillar_double_a_1": {
+   "path": "assets/third_party/loafbrr_dungeon_tiles/Pillar_Double_A_1.gltf",
+   "category": "model",
+   "package": "loafbrr_dungeon_tiles",
+   "license": "CC0-1.0",
+   "tags": [
+    "env",
+    "dungeon",
+    "modular",
+    "pillar"
+   ]
+  },
+  "model.loafbrr_dungeon_tiles.pillar_quad_a": {
+   "path": "assets/third_party/loafbrr_dungeon_tiles/Pillar_Quad_A.gltf",
+   "category": "model",
+   "package": "loafbrr_dungeon_tiles",
+   "license": "CC0-1.0",
+   "tags": [
+    "env",
+    "dungeon",
+    "modular",
+    "pillar"
+   ]
+  },
+  "model.loafbrr_dungeon_tiles.platform_a": {
+   "path": "assets/third_party/loafbrr_dungeon_tiles/Platform_A.gltf",
+   "category": "model",
+   "package": "loafbrr_dungeon_tiles",
+   "license": "CC0-1.0",
+   "tags": [
+    "env",
+    "dungeon",
+    "modular",
+    "platform"
+   ]
+  },
+  "model.loafbrr_dungeon_tiles.platform_half_1": {
+   "path": "assets/third_party/loafbrr_dungeon_tiles/Platform_Half_1.gltf",
+   "category": "model",
+   "package": "loafbrr_dungeon_tiles",
+   "license": "CC0-1.0",
+   "tags": [
+    "env",
+    "dungeon",
+    "modular",
+    "platform"
+   ]
+  },
+  "model.loafbrr_dungeon_tiles.platform_stairs_b_1": {
+   "path": "assets/third_party/loafbrr_dungeon_tiles/Platform_Stairs_B_1.gltf",
+   "category": "model",
+   "package": "loafbrr_dungeon_tiles",
+   "license": "CC0-1.0",
+   "tags": [
+    "env",
+    "dungeon",
+    "modular",
+    "platform"
+   ]
+  },
+  "model.loafbrr_dungeon_tiles.wall_entrance_b_a": {
+   "path": "assets/third_party/loafbrr_dungeon_tiles/Wall_Entrance_B_A.gltf",
+   "category": "model",
+   "package": "loafbrr_dungeon_tiles",
+   "license": "CC0-1.0",
+   "tags": [
+    "env",
+    "dungeon",
+    "modular",
+    "wall"
+   ]
+  },
+  "model.loafbrr_dungeon_tiles.wall_entrance_c_a": {
+   "path": "assets/third_party/loafbrr_dungeon_tiles/Wall_Entrance_C_A.gltf",
+   "category": "model",
+   "package": "loafbrr_dungeon_tiles",
+   "license": "CC0-1.0",
+   "tags": [
+    "env",
+    "dungeon",
+    "modular",
+    "wall"
+   ]
+  },
+  "model.loafbrr_dungeon_tiles.wall_wall_a": {
+   "path": "assets/third_party/loafbrr_dungeon_tiles/Wall_Wall_A.gltf",
+   "category": "model",
+   "package": "loafbrr_dungeon_tiles",
+   "license": "CC0-1.0",
+   "tags": [
+    "env",
+    "dungeon",
+    "modular",
+    "wall"
+   ]
+  },
+  "model.loafbrr_dungeon_tiles.wall_wall_broken_a": {
+   "path": "assets/third_party/loafbrr_dungeon_tiles/Wall_Wall_Broken_A.gltf",
+   "category": "model",
+   "package": "loafbrr_dungeon_tiles",
+   "license": "CC0-1.0",
+   "tags": [
+    "env",
+    "dungeon",
+    "modular",
+    "wall"
+   ]
+  },
+  "model.loafbrr_dungeon_tiles.wall_window_a_a": {
+   "path": "assets/third_party/loafbrr_dungeon_tiles/Wall_Window_A_A.gltf",
+   "category": "model",
+   "package": "loafbrr_dungeon_tiles",
+   "license": "CC0-1.0",
+   "tags": [
+    "env",
+    "dungeon",
+    "modular",
+    "wall"
+   ]
+  },
+  "model.loafbrr_dungeon_tiles.wall_window_b_a": {
+   "path": "assets/third_party/loafbrr_dungeon_tiles/Wall_Window_B_A.gltf",
+   "category": "model",
+   "package": "loafbrr_dungeon_tiles",
+   "license": "CC0-1.0",
+   "tags": [
+    "env",
+    "dungeon",
+    "modular",
+    "wall"
+   ]
+  },
+  "model.loafbrr_mines_caves.beam_a": {
+   "path": "assets/third_party/loafbrr_mines_caves/Beam_A.gltf",
+   "category": "model",
+   "package": "loafbrr_mines_caves",
+   "license": "CC0-1.0",
+   "tags": [
+    "env",
+    "mine",
+    "cave",
+    "modular",
+    "support"
+   ]
+  },
+  "model.loafbrr_mines_caves.beam_b": {
+   "path": "assets/third_party/loafbrr_mines_caves/Beam_B.gltf",
+   "category": "model",
+   "package": "loafbrr_mines_caves",
+   "license": "CC0-1.0",
+   "tags": [
+    "env",
+    "mine",
+    "cave",
+    "modular",
+    "support"
+   ]
+  },
+  "model.loafbrr_mines_caves.cave_pillar_a": {
+   "path": "assets/third_party/loafbrr_mines_caves/Cave_Pillar_A.gltf",
+   "category": "model",
+   "package": "loafbrr_mines_caves",
+   "license": "CC0-1.0",
+   "tags": [
+    "env",
+    "mine",
+    "cave",
+    "modular",
+    "rock"
+   ]
+  },
+  "model.loafbrr_mines_caves.cave_pillar_b": {
+   "path": "assets/third_party/loafbrr_mines_caves/Cave_Pillar_B.gltf",
+   "category": "model",
+   "package": "loafbrr_mines_caves",
+   "license": "CC0-1.0",
+   "tags": [
+    "env",
+    "mine",
+    "cave",
+    "modular",
+    "rock"
+   ]
+  },
+  "model.loafbrr_mines_caves.cave_pillar_c": {
+   "path": "assets/third_party/loafbrr_mines_caves/Cave_Pillar_C.gltf",
+   "category": "model",
+   "package": "loafbrr_mines_caves",
+   "license": "CC0-1.0",
+   "tags": [
+    "env",
+    "mine",
+    "cave",
+    "modular",
+    "rock"
+   ]
+  },
+  "model.loafbrr_mines_caves.cave_platform_a": {
+   "path": "assets/third_party/loafbrr_mines_caves/Cave_Platform_A.gltf",
+   "category": "model",
+   "package": "loafbrr_mines_caves",
+   "license": "CC0-1.0",
+   "tags": [
+    "env",
+    "mine",
+    "cave",
+    "modular",
+    "support"
+   ]
+  },
+  "model.loafbrr_mines_caves.cave_platform_b": {
+   "path": "assets/third_party/loafbrr_mines_caves/Cave_Platform_B.gltf",
+   "category": "model",
+   "package": "loafbrr_mines_caves",
+   "license": "CC0-1.0",
+   "tags": [
+    "env",
+    "mine",
+    "cave",
+    "modular",
+    "support"
+   ]
+  },
+  "model.loafbrr_mines_caves.cave_rocks_a": {
+   "path": "assets/third_party/loafbrr_mines_caves/Cave_Rocks_A.gltf",
+   "category": "model",
+   "package": "loafbrr_mines_caves",
+   "license": "CC0-1.0",
+   "tags": [
+    "env",
+    "mine",
+    "cave",
+    "modular",
+    "rock"
+   ]
+  },
+  "model.loafbrr_mines_caves.cave_rocks_b": {
+   "path": "assets/third_party/loafbrr_mines_caves/Cave_Rocks_B.gltf",
+   "category": "model",
+   "package": "loafbrr_mines_caves",
+   "license": "CC0-1.0",
+   "tags": [
+    "env",
+    "mine",
+    "cave",
+    "modular",
+    "rock"
+   ]
+  },
+  "model.loafbrr_mines_caves.cave_rocks_c": {
+   "path": "assets/third_party/loafbrr_mines_caves/Cave_Rocks_C.gltf",
+   "category": "model",
+   "package": "loafbrr_mines_caves",
+   "license": "CC0-1.0",
+   "tags": [
+    "env",
+    "mine",
+    "cave",
+    "modular",
+    "rock"
+   ]
+  },
+  "model.loafbrr_mines_caves.cave_rocks_d": {
+   "path": "assets/third_party/loafbrr_mines_caves/Cave_Rocks_D.gltf",
+   "category": "model",
+   "package": "loafbrr_mines_caves",
+   "license": "CC0-1.0",
+   "tags": [
+    "env",
+    "mine",
+    "cave",
+    "modular",
+    "rock"
+   ]
+  },
+  "model.loafbrr_mines_caves.ground_cave_a": {
+   "path": "assets/third_party/loafbrr_mines_caves/Ground_Cave_A.gltf",
+   "category": "model",
+   "package": "loafbrr_mines_caves",
+   "license": "CC0-1.0",
+   "tags": [
+    "env",
+    "mine",
+    "cave",
+    "modular",
+    "ground"
+   ]
+  },
+  "model.loafbrr_mines_caves.ground_cave_b": {
+   "path": "assets/third_party/loafbrr_mines_caves/Ground_Cave_B.gltf",
+   "category": "model",
+   "package": "loafbrr_mines_caves",
+   "license": "CC0-1.0",
+   "tags": [
+    "env",
+    "mine",
+    "cave",
+    "modular",
+    "ground"
+   ]
+  },
+  "model.loafbrr_mines_caves.ground_cave_c": {
+   "path": "assets/third_party/loafbrr_mines_caves/Ground_Cave_C.gltf",
+   "category": "model",
+   "package": "loafbrr_mines_caves",
+   "license": "CC0-1.0",
+   "tags": [
+    "env",
+    "mine",
+    "cave",
+    "modular",
+    "ground"
+   ]
+  },
+  "model.loafbrr_mines_caves.ground_mines_a": {
+   "path": "assets/third_party/loafbrr_mines_caves/Ground_Mines_A.gltf",
+   "category": "model",
+   "package": "loafbrr_mines_caves",
+   "license": "CC0-1.0",
+   "tags": [
+    "env",
+    "mine",
+    "cave",
+    "modular",
+    "ground"
+   ]
+  },
+  "model.loafbrr_mines_caves.ground_mines_b": {
+   "path": "assets/third_party/loafbrr_mines_caves/Ground_Mines_B.gltf",
+   "category": "model",
+   "package": "loafbrr_mines_caves",
+   "license": "CC0-1.0",
+   "tags": [
+    "env",
+    "mine",
+    "cave",
+    "modular",
+    "ground"
+   ]
+  },
+  "model.loafbrr_mines_caves.ground_mines_c": {
+   "path": "assets/third_party/loafbrr_mines_caves/Ground_Mines_C.gltf",
+   "category": "model",
+   "package": "loafbrr_mines_caves",
+   "license": "CC0-1.0",
+   "tags": [
+    "env",
+    "mine",
+    "cave",
+    "modular",
+    "ground"
+   ]
+  },
+  "model.loafbrr_mines_caves.ground_mines_d": {
+   "path": "assets/third_party/loafbrr_mines_caves/Ground_Mines_D.gltf",
+   "category": "model",
+   "package": "loafbrr_mines_caves",
+   "license": "CC0-1.0",
+   "tags": [
+    "env",
+    "mine",
+    "cave",
+    "modular",
+    "ground"
+   ]
+  },
+  "model.loafbrr_mines_caves.ground_mound_a": {
+   "path": "assets/third_party/loafbrr_mines_caves/Ground_Mound_A.gltf",
+   "category": "model",
+   "package": "loafbrr_mines_caves",
+   "license": "CC0-1.0",
+   "tags": [
+    "env",
+    "mine",
+    "cave",
+    "modular",
+    "ground"
+   ]
+  },
+  "model.loafbrr_mines_caves.ground_mound_b": {
+   "path": "assets/third_party/loafbrr_mines_caves/Ground_Mound_B.gltf",
+   "category": "model",
+   "package": "loafbrr_mines_caves",
+   "license": "CC0-1.0",
+   "tags": [
+    "env",
+    "mine",
+    "cave",
+    "modular",
+    "ground"
+   ]
+  },
+  "model.loafbrr_mines_caves.ladder_short": {
+   "path": "assets/third_party/loafbrr_mines_caves/Ladder_Short.gltf",
+   "category": "model",
+   "package": "loafbrr_mines_caves",
+   "license": "CC0-1.0",
+   "tags": [
+    "env",
+    "mine",
+    "cave",
+    "modular",
+    "rail"
+   ]
+  },
+  "model.loafbrr_mines_caves.ladder_tall": {
+   "path": "assets/third_party/loafbrr_mines_caves/Ladder_Tall.gltf",
+   "category": "model",
+   "package": "loafbrr_mines_caves",
+   "license": "CC0-1.0",
+   "tags": [
+    "env",
+    "mine",
+    "cave",
+    "modular",
+    "rail"
+   ]
+  },
+  "model.loafbrr_mines_caves.mine_cart_ab_grp": {
+   "path": "assets/third_party/loafbrr_mines_caves/Mine_Cart_AB_grp.gltf",
+   "category": "model",
+   "package": "loafbrr_mines_caves",
+   "license": "CC0-1.0",
+   "tags": [
+    "env",
+    "mine",
+    "cave",
+    "modular",
+    "rail"
+   ]
+  },
+  "model.loafbrr_mines_caves.mine_cart_bb_grp": {
+   "path": "assets/third_party/loafbrr_mines_caves/Mine_Cart_BB_grp.gltf",
+   "category": "model",
+   "package": "loafbrr_mines_caves",
+   "license": "CC0-1.0",
+   "tags": [
+    "env",
+    "mine",
+    "cave",
+    "modular",
+    "rail"
+   ]
+  },
+  "model.loafbrr_mines_caves.panel_wood_a": {
+   "path": "assets/third_party/loafbrr_mines_caves/Panel_Wood_A.gltf",
+   "category": "model",
+   "package": "loafbrr_mines_caves",
+   "license": "CC0-1.0",
+   "tags": [
+    "env",
+    "mine",
+    "cave",
+    "modular",
+    "wall"
+   ]
+  },
+  "model.loafbrr_mines_caves.panel_wood_b": {
+   "path": "assets/third_party/loafbrr_mines_caves/Panel_Wood_B.gltf",
+   "category": "model",
+   "package": "loafbrr_mines_caves",
+   "license": "CC0-1.0",
+   "tags": [
+    "env",
+    "mine",
+    "cave",
+    "modular",
+    "wall"
+   ]
+  },
+  "model.loafbrr_mines_caves.panel_wood_entrance_a": {
+   "path": "assets/third_party/loafbrr_mines_caves/Panel_Wood_Entrance_A.gltf",
+   "category": "model",
+   "package": "loafbrr_mines_caves",
+   "license": "CC0-1.0",
+   "tags": [
+    "env",
+    "mine",
+    "cave",
+    "modular",
+    "wall"
+   ]
+  },
+  "model.loafbrr_mines_caves.post_a": {
+   "path": "assets/third_party/loafbrr_mines_caves/Post_A.gltf",
+   "category": "model",
+   "package": "loafbrr_mines_caves",
+   "license": "CC0-1.0",
+   "tags": [
+    "env",
+    "mine",
+    "cave",
+    "modular",
+    "support"
+   ]
+  },
+  "model.loafbrr_mines_caves.post_b": {
+   "path": "assets/third_party/loafbrr_mines_caves/Post_B.gltf",
+   "category": "model",
+   "package": "loafbrr_mines_caves",
+   "license": "CC0-1.0",
+   "tags": [
+    "env",
+    "mine",
+    "cave",
+    "modular",
+    "support"
+   ]
+  },
+  "model.loafbrr_mines_caves.post_c": {
+   "path": "assets/third_party/loafbrr_mines_caves/Post_C.gltf",
+   "category": "model",
+   "package": "loafbrr_mines_caves",
+   "license": "CC0-1.0",
+   "tags": [
+    "env",
+    "mine",
+    "cave",
+    "modular",
+    "support"
+   ]
+  },
+  "model.loafbrr_mines_caves.post_reinforced_a": {
+   "path": "assets/third_party/loafbrr_mines_caves/Post_Reinforced_A.gltf",
+   "category": "model",
+   "package": "loafbrr_mines_caves",
+   "license": "CC0-1.0",
+   "tags": [
+    "env",
+    "mine",
+    "cave",
+    "modular",
+    "support"
+   ]
+  },
+  "model.loafbrr_mines_caves.post_reinforced_b": {
+   "path": "assets/third_party/loafbrr_mines_caves/Post_Reinforced_B.gltf",
+   "category": "model",
+   "package": "loafbrr_mines_caves",
+   "license": "CC0-1.0",
+   "tags": [
+    "env",
+    "mine",
+    "cave",
+    "modular",
+    "support"
+   ]
+  },
+  "model.loafbrr_mines_caves.rail_a": {
+   "path": "assets/third_party/loafbrr_mines_caves/Rail_A.gltf",
+   "category": "model",
+   "package": "loafbrr_mines_caves",
+   "license": "CC0-1.0",
+   "tags": [
+    "env",
+    "mine",
+    "cave",
+    "modular",
+    "rail"
+   ]
+  },
+  "model.loafbrr_mines_caves.rail_b": {
+   "path": "assets/third_party/loafbrr_mines_caves/Rail_B.gltf",
+   "category": "model",
+   "package": "loafbrr_mines_caves",
+   "license": "CC0-1.0",
+   "tags": [
+    "env",
+    "mine",
+    "cave",
+    "modular",
+    "rail"
+   ]
+  },
+  "model.loafbrr_mines_caves.rail_c": {
+   "path": "assets/third_party/loafbrr_mines_caves/Rail_C.gltf",
+   "category": "model",
+   "package": "loafbrr_mines_caves",
+   "license": "CC0-1.0",
+   "tags": [
+    "env",
+    "mine",
+    "cave",
+    "modular",
+    "rail"
+   ]
+  },
+  "model.loafbrr_mines_caves.rail_end": {
+   "path": "assets/third_party/loafbrr_mines_caves/Rail_End.gltf",
+   "category": "model",
+   "package": "loafbrr_mines_caves",
+   "license": "CC0-1.0",
+   "tags": [
+    "env",
+    "mine",
+    "cave",
+    "modular",
+    "rail"
+   ]
+  },
+  "model.loafbrr_mines_caves.rails_corner_90deg_a": {
+   "path": "assets/third_party/loafbrr_mines_caves/Rails_Corner_90Deg_A.gltf",
+   "category": "model",
+   "package": "loafbrr_mines_caves",
+   "license": "CC0-1.0",
+   "tags": [
+    "env",
+    "mine",
+    "cave",
+    "modular",
+    "rail"
+   ]
+  },
+  "model.loafbrr_mines_caves.tunnel_a": {
+   "path": "assets/third_party/loafbrr_mines_caves/Tunnel_A.gltf",
+   "category": "model",
+   "package": "loafbrr_mines_caves",
+   "license": "CC0-1.0",
+   "tags": [
+    "env",
+    "mine",
+    "cave",
+    "modular",
+    "tunnel"
+   ]
+  },
+  "model.loafbrr_mines_caves.tunnel_b": {
+   "path": "assets/third_party/loafbrr_mines_caves/Tunnel_B.gltf",
+   "category": "model",
+   "package": "loafbrr_mines_caves",
+   "license": "CC0-1.0",
+   "tags": [
+    "env",
+    "mine",
+    "cave",
+    "modular",
+    "tunnel"
+   ]
+  },
+  "model.loafbrr_mines_caves.tunnel_corner_a": {
+   "path": "assets/third_party/loafbrr_mines_caves/Tunnel_Corner_A.gltf",
+   "category": "model",
+   "package": "loafbrr_mines_caves",
+   "license": "CC0-1.0",
+   "tags": [
+    "env",
+    "mine",
+    "cave",
+    "modular",
+    "tunnel"
+   ]
+  },
+  "model.loafbrr_mines_caves.tunnel_corner_b": {
+   "path": "assets/third_party/loafbrr_mines_caves/Tunnel_Corner_B.gltf",
+   "category": "model",
+   "package": "loafbrr_mines_caves",
+   "license": "CC0-1.0",
+   "tags": [
+    "env",
+    "mine",
+    "cave",
+    "modular",
+    "tunnel"
+   ]
+  },
+  "model.loafbrr_mines_caves.wall_caves_a": {
+   "path": "assets/third_party/loafbrr_mines_caves/Wall_Caves_A.gltf",
+   "category": "model",
+   "package": "loafbrr_mines_caves",
+   "license": "CC0-1.0",
+   "tags": [
+    "env",
+    "mine",
+    "cave",
+    "modular",
+    "wall"
+   ]
+  },
+  "model.loafbrr_mines_caves.wall_caves_b": {
+   "path": "assets/third_party/loafbrr_mines_caves/Wall_Caves_B.gltf",
+   "category": "model",
+   "package": "loafbrr_mines_caves",
+   "license": "CC0-1.0",
+   "tags": [
+    "env",
+    "mine",
+    "cave",
+    "modular",
+    "wall"
+   ]
+  },
+  "model.loafbrr_mines_caves.wall_caves_c": {
+   "path": "assets/third_party/loafbrr_mines_caves/Wall_Caves_C.gltf",
+   "category": "model",
+   "package": "loafbrr_mines_caves",
+   "license": "CC0-1.0",
+   "tags": [
+    "env",
+    "mine",
+    "cave",
+    "modular",
+    "wall"
+   ]
+  },
+  "model.loafbrr_mines_caves.wall_caves_corner": {
+   "path": "assets/third_party/loafbrr_mines_caves/Wall_Caves_Corner.gltf",
+   "category": "model",
+   "package": "loafbrr_mines_caves",
+   "license": "CC0-1.0",
+   "tags": [
+    "env",
+    "mine",
+    "cave",
+    "modular",
+    "wall"
+   ]
+  },
+  "model.loafbrr_mines_caves.wall_caves_d": {
+   "path": "assets/third_party/loafbrr_mines_caves/Wall_Caves_D.gltf",
+   "category": "model",
+   "package": "loafbrr_mines_caves",
+   "license": "CC0-1.0",
+   "tags": [
+    "env",
+    "mine",
+    "cave",
+    "modular",
+    "wall"
+   ]
+  },
+  "model.loafbrr_mines_caves.wall_caves_entrance_a": {
+   "path": "assets/third_party/loafbrr_mines_caves/Wall_Caves_Entrance_A.gltf",
+   "category": "model",
+   "package": "loafbrr_mines_caves",
+   "license": "CC0-1.0",
+   "tags": [
+    "env",
+    "mine",
+    "cave",
+    "modular",
+    "wall"
+   ]
+  },
+  "model.loafbrr_mines_caves.wall_caves_entrance_b": {
+   "path": "assets/third_party/loafbrr_mines_caves/Wall_Caves_Entrance_B.gltf",
+   "category": "model",
+   "package": "loafbrr_mines_caves",
+   "license": "CC0-1.0",
+   "tags": [
+    "env",
+    "mine",
+    "cave",
+    "modular",
+    "wall"
+   ]
+  },
+  "model.loafbrr_mines_caves.wall_mines_a": {
+   "path": "assets/third_party/loafbrr_mines_caves/Wall_Mines_A.gltf",
+   "category": "model",
+   "package": "loafbrr_mines_caves",
+   "license": "CC0-1.0",
+   "tags": [
+    "env",
+    "mine",
+    "cave",
+    "modular",
+    "wall"
+   ]
+  },
+  "model.loafbrr_mines_caves.wall_mines_b": {
+   "path": "assets/third_party/loafbrr_mines_caves/Wall_Mines_B.gltf",
+   "category": "model",
+   "package": "loafbrr_mines_caves",
+   "license": "CC0-1.0",
+   "tags": [
+    "env",
+    "mine",
+    "cave",
+    "modular",
+    "wall"
+   ]
+  },
+  "model.loafbrr_mines_caves.wall_mines_c": {
+   "path": "assets/third_party/loafbrr_mines_caves/Wall_Mines_C.gltf",
+   "category": "model",
+   "package": "loafbrr_mines_caves",
+   "license": "CC0-1.0",
+   "tags": [
+    "env",
+    "mine",
+    "cave",
+    "modular",
+    "wall"
+   ]
+  },
+  "model.loafbrr_mines_caves.wall_mines_corner": {
+   "path": "assets/third_party/loafbrr_mines_caves/Wall_Mines_Corner.gltf",
+   "category": "model",
+   "package": "loafbrr_mines_caves",
+   "license": "CC0-1.0",
+   "tags": [
+    "env",
+    "mine",
+    "cave",
+    "modular",
+    "wall"
+   ]
+  },
+  "model.loafbrr_mines_caves.wall_mines_d": {
+   "path": "assets/third_party/loafbrr_mines_caves/Wall_Mines_D.gltf",
+   "category": "model",
+   "package": "loafbrr_mines_caves",
+   "license": "CC0-1.0",
+   "tags": [
+    "env",
+    "mine",
+    "cave",
+    "modular",
+    "wall"
+   ]
+  },
+  "model.loafbrr_mines_caves.wall_mines_entrance_a": {
+   "path": "assets/third_party/loafbrr_mines_caves/Wall_Mines_Entrance_A.gltf",
+   "category": "model",
+   "package": "loafbrr_mines_caves",
+   "license": "CC0-1.0",
+   "tags": [
+    "env",
+    "mine",
+    "cave",
+    "modular",
+    "wall"
+   ]
+  },
+  "model.loafbrr_mines_caves.wall_mines_entrance_b": {
+   "path": "assets/third_party/loafbrr_mines_caves/Wall_Mines_Entrance_B.gltf",
+   "category": "model",
+   "package": "loafbrr_mines_caves",
+   "license": "CC0-1.0",
+   "tags": [
+    "env",
+    "mine",
+    "cave",
+    "modular",
+    "wall"
+   ]
+  },
+  "model.loafbrr_mines_caves.wall_mines_tunnel_high": {
+   "path": "assets/third_party/loafbrr_mines_caves/Wall_Mines_Tunnel_High.gltf",
+   "category": "model",
+   "package": "loafbrr_mines_caves",
+   "license": "CC0-1.0",
+   "tags": [
+    "env",
+    "mine",
+    "cave",
+    "modular",
+    "wall"
+   ]
+  },
+  "model.loafbrr_mines_caves.wall_mines_tunnel_low": {
+   "path": "assets/third_party/loafbrr_mines_caves/Wall_Mines_Tunnel_Low.gltf",
+   "category": "model",
+   "package": "loafbrr_mines_caves",
+   "license": "CC0-1.0",
+   "tags": [
+    "env",
+    "mine",
+    "cave",
+    "modular",
+    "wall"
+   ]
+  },
+  "model.loafbrr_mines_caves.wall_mines_tunnel_mid": {
+   "path": "assets/third_party/loafbrr_mines_caves/Wall_Mines_Tunnel_Mid.gltf",
+   "category": "model",
+   "package": "loafbrr_mines_caves",
+   "license": "CC0-1.0",
+   "tags": [
+    "env",
+    "mine",
+    "cave",
+    "modular",
+    "wall"
+   ]
+  },
+  "model.loafbrr_mines_caves.wood_platform_a": {
+   "path": "assets/third_party/loafbrr_mines_caves/Wood_Platform_A.gltf",
+   "category": "model",
+   "package": "loafbrr_mines_caves",
+   "license": "CC0-1.0",
+   "tags": [
+    "env",
+    "mine",
+    "cave",
+    "modular",
+    "support"
+   ]
+  },
+  "model.loafbrr_mines_caves.wood_platform_planks_a": {
+   "path": "assets/third_party/loafbrr_mines_caves/Wood_Platform_Planks_A.gltf",
+   "category": "model",
+   "package": "loafbrr_mines_caves",
+   "license": "CC0-1.0",
+   "tags": [
+    "env",
+    "mine",
+    "cave",
+    "modular",
+    "support"
+   ]
+  },
+  "model.loafbrr_mines_caves.wood_platform_post_a": {
+   "path": "assets/third_party/loafbrr_mines_caves/Wood_Platform_Post_A.gltf",
+   "category": "model",
+   "package": "loafbrr_mines_caves",
+   "license": "CC0-1.0",
+   "tags": [
+    "env",
+    "mine",
+    "cave",
+    "modular",
+    "support"
+   ]
+  },
+  "model.loafbrr_mines_caves.wood_platform_stairs_a": {
+   "path": "assets/third_party/loafbrr_mines_caves/Wood_Platform_Stairs_A.gltf",
+   "category": "model",
+   "package": "loafbrr_mines_caves",
+   "license": "CC0-1.0",
+   "tags": [
+    "env",
+    "mine",
+    "cave",
+    "modular",
+    "support"
+   ]
+  },
   "audio.oculus_audio_pack.ambforst_forestbirds_os_01": {
    "path": "assets/third_party/oculus_audio_pack/AMBForst_ForestBirds_OS_01.ogg",
    "category": "audio",
@@ -14307,6 +15400,617 @@
     "animated"
    ]
   },
+  "model.quaternius_fantasy_props_megakit.anvil": {
+   "path": "assets/third_party/quaternius_fantasy_props_megakit/Anvil.gltf",
+   "category": "model",
+   "package": "quaternius_fantasy_props_megakit",
+   "license": "CC0-1.0",
+   "tags": [
+    "prop",
+    "fantasy",
+    "smith"
+   ]
+  },
+  "model.quaternius_fantasy_props_megakit.anvil_log": {
+   "path": "assets/third_party/quaternius_fantasy_props_megakit/Anvil_Log.gltf",
+   "category": "model",
+   "package": "quaternius_fantasy_props_megakit",
+   "license": "CC0-1.0",
+   "tags": [
+    "prop",
+    "fantasy",
+    "smith"
+   ]
+  },
+  "model.quaternius_fantasy_props_megakit.axe_bronze": {
+   "path": "assets/third_party/quaternius_fantasy_props_megakit/Axe_Bronze.gltf",
+   "category": "model",
+   "package": "quaternius_fantasy_props_megakit",
+   "license": "CC0-1.0",
+   "tags": [
+    "prop",
+    "fantasy",
+    "weapon"
+   ]
+  },
+  "model.quaternius_fantasy_props_megakit.bag": {
+   "path": "assets/third_party/quaternius_fantasy_props_megakit/Bag.gltf",
+   "category": "model",
+   "package": "quaternius_fantasy_props_megakit",
+   "license": "CC0-1.0",
+   "tags": [
+    "prop",
+    "fantasy",
+    "container"
+   ]
+  },
+  "model.quaternius_fantasy_props_megakit.banner_1": {
+   "path": "assets/third_party/quaternius_fantasy_props_megakit/Banner_1.gltf",
+   "category": "model",
+   "package": "quaternius_fantasy_props_megakit",
+   "license": "CC0-1.0",
+   "tags": [
+    "prop",
+    "fantasy"
+   ]
+  },
+  "model.quaternius_fantasy_props_megakit.banner_2": {
+   "path": "assets/third_party/quaternius_fantasy_props_megakit/Banner_2.gltf",
+   "category": "model",
+   "package": "quaternius_fantasy_props_megakit",
+   "license": "CC0-1.0",
+   "tags": [
+    "prop",
+    "fantasy"
+   ]
+  },
+  "model.quaternius_fantasy_props_megakit.barrel": {
+   "path": "assets/third_party/quaternius_fantasy_props_megakit/Barrel.gltf",
+   "category": "model",
+   "package": "quaternius_fantasy_props_megakit",
+   "license": "CC0-1.0",
+   "tags": [
+    "prop",
+    "fantasy",
+    "container"
+   ]
+  },
+  "model.quaternius_fantasy_props_megakit.barrel_apples": {
+   "path": "assets/third_party/quaternius_fantasy_props_megakit/Barrel_Apples.gltf",
+   "category": "model",
+   "package": "quaternius_fantasy_props_megakit",
+   "license": "CC0-1.0",
+   "tags": [
+    "prop",
+    "fantasy",
+    "container",
+    "food"
+   ]
+  },
+  "model.quaternius_fantasy_props_megakit.barrel_holder": {
+   "path": "assets/third_party/quaternius_fantasy_props_megakit/Barrel_Holder.gltf",
+   "category": "model",
+   "package": "quaternius_fantasy_props_megakit",
+   "license": "CC0-1.0",
+   "tags": [
+    "prop",
+    "fantasy",
+    "container"
+   ]
+  },
+  "model.quaternius_fantasy_props_megakit.bed_twin1": {
+   "path": "assets/third_party/quaternius_fantasy_props_megakit/Bed_Twin1.gltf",
+   "category": "model",
+   "package": "quaternius_fantasy_props_megakit",
+   "license": "CC0-1.0",
+   "tags": [
+    "prop",
+    "fantasy",
+    "furniture"
+   ]
+  },
+  "model.quaternius_fantasy_props_megakit.bench": {
+   "path": "assets/third_party/quaternius_fantasy_props_megakit/Bench.gltf",
+   "category": "model",
+   "package": "quaternius_fantasy_props_megakit",
+   "license": "CC0-1.0",
+   "tags": [
+    "prop",
+    "fantasy",
+    "furniture"
+   ]
+  },
+  "model.quaternius_fantasy_props_megakit.bookstand": {
+   "path": "assets/third_party/quaternius_fantasy_props_megakit/BookStand.gltf",
+   "category": "model",
+   "package": "quaternius_fantasy_props_megakit",
+   "license": "CC0-1.0",
+   "tags": [
+    "prop",
+    "fantasy"
+   ]
+  },
+  "model.quaternius_fantasy_props_megakit.book_stack_1": {
+   "path": "assets/third_party/quaternius_fantasy_props_megakit/Book_Stack_1.gltf",
+   "category": "model",
+   "package": "quaternius_fantasy_props_megakit",
+   "license": "CC0-1.0",
+   "tags": [
+    "prop",
+    "fantasy"
+   ]
+  },
+  "model.quaternius_fantasy_props_megakit.bookcase_2": {
+   "path": "assets/third_party/quaternius_fantasy_props_megakit/Bookcase_2.gltf",
+   "category": "model",
+   "package": "quaternius_fantasy_props_megakit",
+   "license": "CC0-1.0",
+   "tags": [
+    "prop",
+    "fantasy",
+    "furniture"
+   ]
+  },
+  "model.quaternius_fantasy_props_megakit.bucket_metal": {
+   "path": "assets/third_party/quaternius_fantasy_props_megakit/Bucket_Metal.gltf",
+   "category": "model",
+   "package": "quaternius_fantasy_props_megakit",
+   "license": "CC0-1.0",
+   "tags": [
+    "prop",
+    "fantasy"
+   ]
+  },
+  "model.quaternius_fantasy_props_megakit.bucket_wooden_1": {
+   "path": "assets/third_party/quaternius_fantasy_props_megakit/Bucket_Wooden_1.gltf",
+   "category": "model",
+   "package": "quaternius_fantasy_props_megakit",
+   "license": "CC0-1.0",
+   "tags": [
+    "prop",
+    "fantasy"
+   ]
+  },
+  "model.quaternius_fantasy_props_megakit.cabinet": {
+   "path": "assets/third_party/quaternius_fantasy_props_megakit/Cabinet.gltf",
+   "category": "model",
+   "package": "quaternius_fantasy_props_megakit",
+   "license": "CC0-1.0",
+   "tags": [
+    "prop",
+    "fantasy",
+    "furniture"
+   ]
+  },
+  "model.quaternius_fantasy_props_megakit.cage_small": {
+   "path": "assets/third_party/quaternius_fantasy_props_megakit/Cage_Small.gltf",
+   "category": "model",
+   "package": "quaternius_fantasy_props_megakit",
+   "license": "CC0-1.0",
+   "tags": [
+    "prop",
+    "fantasy"
+   ]
+  },
+  "model.quaternius_fantasy_props_megakit.candlestick_triple": {
+   "path": "assets/third_party/quaternius_fantasy_props_megakit/CandleStick_Triple.gltf",
+   "category": "model",
+   "package": "quaternius_fantasy_props_megakit",
+   "license": "CC0-1.0",
+   "tags": [
+    "prop",
+    "fantasy",
+    "light"
+   ]
+  },
+  "model.quaternius_fantasy_props_megakit.candle_1": {
+   "path": "assets/third_party/quaternius_fantasy_props_megakit/Candle_1.gltf",
+   "category": "model",
+   "package": "quaternius_fantasy_props_megakit",
+   "license": "CC0-1.0",
+   "tags": [
+    "prop",
+    "fantasy",
+    "light"
+   ]
+  },
+  "model.quaternius_fantasy_props_megakit.cauldron": {
+   "path": "assets/third_party/quaternius_fantasy_props_megakit/Cauldron.gltf",
+   "category": "model",
+   "package": "quaternius_fantasy_props_megakit",
+   "license": "CC0-1.0",
+   "tags": [
+    "prop",
+    "fantasy"
+   ]
+  },
+  "model.quaternius_fantasy_props_megakit.chain_coil": {
+   "path": "assets/third_party/quaternius_fantasy_props_megakit/Chain_Coil.gltf",
+   "category": "model",
+   "package": "quaternius_fantasy_props_megakit",
+   "license": "CC0-1.0",
+   "tags": [
+    "prop",
+    "fantasy"
+   ]
+  },
+  "model.quaternius_fantasy_props_megakit.chair_1": {
+   "path": "assets/third_party/quaternius_fantasy_props_megakit/Chair_1.gltf",
+   "category": "model",
+   "package": "quaternius_fantasy_props_megakit",
+   "license": "CC0-1.0",
+   "tags": [
+    "prop",
+    "fantasy",
+    "furniture"
+   ]
+  },
+  "model.quaternius_fantasy_props_megakit.chalice": {
+   "path": "assets/third_party/quaternius_fantasy_props_megakit/Chalice.gltf",
+   "category": "model",
+   "package": "quaternius_fantasy_props_megakit",
+   "license": "CC0-1.0",
+   "tags": [
+    "prop",
+    "fantasy"
+   ]
+  },
+  "model.quaternius_fantasy_props_megakit.chandelier": {
+   "path": "assets/third_party/quaternius_fantasy_props_megakit/Chandelier.gltf",
+   "category": "model",
+   "package": "quaternius_fantasy_props_megakit",
+   "license": "CC0-1.0",
+   "tags": [
+    "prop",
+    "fantasy"
+   ]
+  },
+  "model.quaternius_fantasy_props_megakit.chest_wood": {
+   "path": "assets/third_party/quaternius_fantasy_props_megakit/Chest_Wood.gltf",
+   "category": "model",
+   "package": "quaternius_fantasy_props_megakit",
+   "license": "CC0-1.0",
+   "tags": [
+    "prop",
+    "fantasy",
+    "container"
+   ]
+  },
+  "model.quaternius_fantasy_props_megakit.coin_pile": {
+   "path": "assets/third_party/quaternius_fantasy_props_megakit/Coin_Pile.gltf",
+   "category": "model",
+   "package": "quaternius_fantasy_props_megakit",
+   "license": "CC0-1.0",
+   "tags": [
+    "prop",
+    "fantasy"
+   ]
+  },
+  "model.quaternius_fantasy_props_megakit.crate_metal": {
+   "path": "assets/third_party/quaternius_fantasy_props_megakit/Crate_Metal.gltf",
+   "category": "model",
+   "package": "quaternius_fantasy_props_megakit",
+   "license": "CC0-1.0",
+   "tags": [
+    "prop",
+    "fantasy",
+    "container"
+   ]
+  },
+  "model.quaternius_fantasy_props_megakit.crate_wooden": {
+   "path": "assets/third_party/quaternius_fantasy_props_megakit/Crate_Wooden.gltf",
+   "category": "model",
+   "package": "quaternius_fantasy_props_megakit",
+   "license": "CC0-1.0",
+   "tags": [
+    "prop",
+    "fantasy",
+    "container"
+   ]
+  },
+  "model.quaternius_fantasy_props_megakit.dummy": {
+   "path": "assets/third_party/quaternius_fantasy_props_megakit/Dummy.gltf",
+   "category": "model",
+   "package": "quaternius_fantasy_props_megakit",
+   "license": "CC0-1.0",
+   "tags": [
+    "prop",
+    "fantasy",
+    "weapon"
+   ]
+  },
+  "model.quaternius_fantasy_props_megakit.farmcrate_apple": {
+   "path": "assets/third_party/quaternius_fantasy_props_megakit/FarmCrate_Apple.gltf",
+   "category": "model",
+   "package": "quaternius_fantasy_props_megakit",
+   "license": "CC0-1.0",
+   "tags": [
+    "prop",
+    "fantasy",
+    "container",
+    "food"
+   ]
+  },
+  "model.quaternius_fantasy_props_megakit.farmcrate_empty": {
+   "path": "assets/third_party/quaternius_fantasy_props_megakit/FarmCrate_Empty.gltf",
+   "category": "model",
+   "package": "quaternius_fantasy_props_megakit",
+   "license": "CC0-1.0",
+   "tags": [
+    "prop",
+    "fantasy",
+    "container"
+   ]
+  },
+  "model.quaternius_fantasy_props_megakit.lantern_wall": {
+   "path": "assets/third_party/quaternius_fantasy_props_megakit/Lantern_Wall.gltf",
+   "category": "model",
+   "package": "quaternius_fantasy_props_megakit",
+   "license": "CC0-1.0",
+   "tags": [
+    "prop",
+    "fantasy",
+    "light"
+   ]
+  },
+  "model.quaternius_fantasy_props_megakit.mug": {
+   "path": "assets/third_party/quaternius_fantasy_props_megakit/Mug.gltf",
+   "category": "model",
+   "package": "quaternius_fantasy_props_megakit",
+   "license": "CC0-1.0",
+   "tags": [
+    "prop",
+    "fantasy",
+    "food"
+   ]
+  },
+  "model.quaternius_fantasy_props_megakit.peg_rack": {
+   "path": "assets/third_party/quaternius_fantasy_props_megakit/Peg_Rack.gltf",
+   "category": "model",
+   "package": "quaternius_fantasy_props_megakit",
+   "license": "CC0-1.0",
+   "tags": [
+    "prop",
+    "fantasy"
+   ]
+  },
+  "model.quaternius_fantasy_props_megakit.pickaxe_bronze": {
+   "path": "assets/third_party/quaternius_fantasy_props_megakit/Pickaxe_Bronze.gltf",
+   "category": "model",
+   "package": "quaternius_fantasy_props_megakit",
+   "license": "CC0-1.0",
+   "tags": [
+    "prop",
+    "fantasy",
+    "weapon"
+   ]
+  },
+  "model.quaternius_fantasy_props_megakit.pot_1": {
+   "path": "assets/third_party/quaternius_fantasy_props_megakit/Pot_1.gltf",
+   "category": "model",
+   "package": "quaternius_fantasy_props_megakit",
+   "license": "CC0-1.0",
+   "tags": [
+    "prop",
+    "fantasy"
+   ]
+  },
+  "model.quaternius_fantasy_props_megakit.potion_1": {
+   "path": "assets/third_party/quaternius_fantasy_props_megakit/Potion_1.gltf",
+   "category": "model",
+   "package": "quaternius_fantasy_props_megakit",
+   "license": "CC0-1.0",
+   "tags": [
+    "prop",
+    "fantasy"
+   ]
+  },
+  "model.quaternius_fantasy_props_megakit.potion_2": {
+   "path": "assets/third_party/quaternius_fantasy_props_megakit/Potion_2.gltf",
+   "category": "model",
+   "package": "quaternius_fantasy_props_megakit",
+   "license": "CC0-1.0",
+   "tags": [
+    "prop",
+    "fantasy"
+   ]
+  },
+  "model.quaternius_fantasy_props_megakit.pouch_large": {
+   "path": "assets/third_party/quaternius_fantasy_props_megakit/Pouch_Large.gltf",
+   "category": "model",
+   "package": "quaternius_fantasy_props_megakit",
+   "license": "CC0-1.0",
+   "tags": [
+    "prop",
+    "fantasy",
+    "container"
+   ]
+  },
+  "model.quaternius_fantasy_props_megakit.rope_1": {
+   "path": "assets/third_party/quaternius_fantasy_props_megakit/Rope_1.gltf",
+   "category": "model",
+   "package": "quaternius_fantasy_props_megakit",
+   "license": "CC0-1.0",
+   "tags": [
+    "prop",
+    "fantasy"
+   ]
+  },
+  "model.quaternius_fantasy_props_megakit.scroll_1": {
+   "path": "assets/third_party/quaternius_fantasy_props_megakit/Scroll_1.gltf",
+   "category": "model",
+   "package": "quaternius_fantasy_props_megakit",
+   "license": "CC0-1.0",
+   "tags": [
+    "prop",
+    "fantasy"
+   ]
+  },
+  "model.quaternius_fantasy_props_megakit.shelf_arch": {
+   "path": "assets/third_party/quaternius_fantasy_props_megakit/Shelf_Arch.gltf",
+   "category": "model",
+   "package": "quaternius_fantasy_props_megakit",
+   "license": "CC0-1.0",
+   "tags": [
+    "prop",
+    "fantasy",
+    "furniture"
+   ]
+  },
+  "model.quaternius_fantasy_props_megakit.shield_wooden": {
+   "path": "assets/third_party/quaternius_fantasy_props_megakit/Shield_Wooden.gltf",
+   "category": "model",
+   "package": "quaternius_fantasy_props_megakit",
+   "license": "CC0-1.0",
+   "tags": [
+    "prop",
+    "fantasy",
+    "weapon"
+   ]
+  },
+  "model.quaternius_fantasy_props_megakit.stall_cart_empty": {
+   "path": "assets/third_party/quaternius_fantasy_props_megakit/Stall_Cart_Empty.gltf",
+   "category": "model",
+   "package": "quaternius_fantasy_props_megakit",
+   "license": "CC0-1.0",
+   "tags": [
+    "prop",
+    "fantasy",
+    "furniture"
+   ]
+  },
+  "model.quaternius_fantasy_props_megakit.stall_empty": {
+   "path": "assets/third_party/quaternius_fantasy_props_megakit/Stall_Empty.gltf",
+   "category": "model",
+   "package": "quaternius_fantasy_props_megakit",
+   "license": "CC0-1.0",
+   "tags": [
+    "prop",
+    "fantasy",
+    "furniture"
+   ]
+  },
+  "model.quaternius_fantasy_props_megakit.stool": {
+   "path": "assets/third_party/quaternius_fantasy_props_megakit/Stool.gltf",
+   "category": "model",
+   "package": "quaternius_fantasy_props_megakit",
+   "license": "CC0-1.0",
+   "tags": [
+    "prop",
+    "fantasy",
+    "furniture"
+   ]
+  },
+  "model.quaternius_fantasy_props_megakit.sword_bronze": {
+   "path": "assets/third_party/quaternius_fantasy_props_megakit/Sword_Bronze.gltf",
+   "category": "model",
+   "package": "quaternius_fantasy_props_megakit",
+   "license": "CC0-1.0",
+   "tags": [
+    "prop",
+    "fantasy",
+    "weapon"
+   ]
+  },
+  "model.quaternius_fantasy_props_megakit.table_fork": {
+   "path": "assets/third_party/quaternius_fantasy_props_megakit/Table_Fork.gltf",
+   "category": "model",
+   "package": "quaternius_fantasy_props_megakit",
+   "license": "CC0-1.0",
+   "tags": [
+    "prop",
+    "fantasy",
+    "furniture",
+    "food"
+   ]
+  },
+  "model.quaternius_fantasy_props_megakit.table_large": {
+   "path": "assets/third_party/quaternius_fantasy_props_megakit/Table_Large.gltf",
+   "category": "model",
+   "package": "quaternius_fantasy_props_megakit",
+   "license": "CC0-1.0",
+   "tags": [
+    "prop",
+    "fantasy",
+    "furniture"
+   ]
+  },
+  "model.quaternius_fantasy_props_megakit.table_plate": {
+   "path": "assets/third_party/quaternius_fantasy_props_megakit/Table_Plate.gltf",
+   "category": "model",
+   "package": "quaternius_fantasy_props_megakit",
+   "license": "CC0-1.0",
+   "tags": [
+    "prop",
+    "fantasy",
+    "furniture",
+    "food"
+   ]
+  },
+  "model.quaternius_fantasy_props_megakit.torch_metal": {
+   "path": "assets/third_party/quaternius_fantasy_props_megakit/Torch_Metal.gltf",
+   "category": "model",
+   "package": "quaternius_fantasy_props_megakit",
+   "license": "CC0-1.0",
+   "tags": [
+    "prop",
+    "fantasy",
+    "light"
+   ]
+  },
+  "model.quaternius_fantasy_props_megakit.vase_2": {
+   "path": "assets/third_party/quaternius_fantasy_props_megakit/Vase_2.gltf",
+   "category": "model",
+   "package": "quaternius_fantasy_props_megakit",
+   "license": "CC0-1.0",
+   "tags": [
+    "prop",
+    "fantasy"
+   ]
+  },
+  "model.quaternius_fantasy_props_megakit.vase_4": {
+   "path": "assets/third_party/quaternius_fantasy_props_megakit/Vase_4.gltf",
+   "category": "model",
+   "package": "quaternius_fantasy_props_megakit",
+   "license": "CC0-1.0",
+   "tags": [
+    "prop",
+    "fantasy"
+   ]
+  },
+  "model.quaternius_fantasy_props_megakit.weaponstand": {
+   "path": "assets/third_party/quaternius_fantasy_props_megakit/WeaponStand.gltf",
+   "category": "model",
+   "package": "quaternius_fantasy_props_megakit",
+   "license": "CC0-1.0",
+   "tags": [
+    "prop",
+    "fantasy",
+    "weapon"
+   ]
+  },
+  "model.quaternius_fantasy_props_megakit.whetstone": {
+   "path": "assets/third_party/quaternius_fantasy_props_megakit/Whetstone.gltf",
+   "category": "model",
+   "package": "quaternius_fantasy_props_megakit",
+   "license": "CC0-1.0",
+   "tags": [
+    "prop",
+    "fantasy",
+    "smith"
+   ]
+  },
+  "model.quaternius_fantasy_props_megakit.workbench": {
+   "path": "assets/third_party/quaternius_fantasy_props_megakit/Workbench.gltf",
+   "category": "model",
+   "package": "quaternius_fantasy_props_megakit",
+   "license": "CC0-1.0",
+   "tags": [
+    "prop",
+    "fantasy",
+    "furniture"
+   ]
+  },
   "model.quaternius_knight.knightcharacter": {
    "path": "assets/third_party/quaternius_knight/KnightCharacter.glb",
    "category": "model",
@@ -16058,6 +17762,175 @@
     "log"
    ]
   },
+  "model.quaternius_outfits_fantasy.male_peasant_arms": {
+   "path": "assets/third_party/quaternius_outfits_fantasy/Male_Peasant_Arms.gltf",
+   "category": "model",
+   "package": "quaternius_outfits_fantasy",
+   "license": "CC0-1.0",
+   "tags": [
+    "character-part",
+    "outfit",
+    "skinned",
+    "rig:quaternius-ue-65",
+    "used-by:tools/art/build_quaternius.py"
+   ]
+  },
+  "model.quaternius_outfits_fantasy.male_peasant_body": {
+   "path": "assets/third_party/quaternius_outfits_fantasy/Male_Peasant_Body.gltf",
+   "category": "model",
+   "package": "quaternius_outfits_fantasy",
+   "license": "CC0-1.0",
+   "tags": [
+    "character-part",
+    "outfit",
+    "skinned",
+    "rig:quaternius-ue-65",
+    "used-by:tools/art/build_quaternius.py"
+   ]
+  },
+  "model.quaternius_outfits_fantasy.male_peasant_feet": {
+   "path": "assets/third_party/quaternius_outfits_fantasy/Male_Peasant_Feet.gltf",
+   "category": "model",
+   "package": "quaternius_outfits_fantasy",
+   "license": "CC0-1.0",
+   "tags": [
+    "character-part",
+    "outfit",
+    "skinned",
+    "rig:quaternius-ue-65",
+    "used-by:tools/art/build_quaternius.py"
+   ]
+  },
+  "model.quaternius_outfits_fantasy.male_peasant_legs": {
+   "path": "assets/third_party/quaternius_outfits_fantasy/Male_Peasant_Legs.gltf",
+   "category": "model",
+   "package": "quaternius_outfits_fantasy",
+   "license": "CC0-1.0",
+   "tags": [
+    "character-part",
+    "outfit",
+    "skinned",
+    "rig:quaternius-ue-65",
+    "used-by:tools/art/build_quaternius.py"
+   ]
+  },
+  "model.quaternius_outfits_fantasy.male_ranger_acc_pauldron": {
+   "path": "assets/third_party/quaternius_outfits_fantasy/Male_Ranger_Acc_Pauldron.gltf",
+   "category": "model",
+   "package": "quaternius_outfits_fantasy",
+   "license": "CC0-1.0",
+   "tags": [
+    "character-part",
+    "outfit",
+    "skinned",
+    "rig:quaternius-ue-65",
+    "used-by:tools/art/build_quaternius.py"
+   ]
+  },
+  "model.quaternius_outfits_fantasy.male_ranger_arms": {
+   "path": "assets/third_party/quaternius_outfits_fantasy/Male_Ranger_Arms.gltf",
+   "category": "model",
+   "package": "quaternius_outfits_fantasy",
+   "license": "CC0-1.0",
+   "tags": [
+    "character-part",
+    "outfit",
+    "skinned",
+    "rig:quaternius-ue-65",
+    "used-by:tools/art/build_quaternius.py"
+   ]
+  },
+  "model.quaternius_outfits_fantasy.male_ranger_arms_bracer": {
+   "path": "assets/third_party/quaternius_outfits_fantasy/Male_Ranger_Arms_Bracer.gltf",
+   "category": "model",
+   "package": "quaternius_outfits_fantasy",
+   "license": "CC0-1.0",
+   "tags": [
+    "character-part",
+    "outfit",
+    "skinned",
+    "rig:quaternius-ue-65",
+    "used-by:tools/art/build_quaternius.py"
+   ]
+  },
+  "model.quaternius_outfits_fantasy.male_ranger_body": {
+   "path": "assets/third_party/quaternius_outfits_fantasy/Male_Ranger_Body.gltf",
+   "category": "model",
+   "package": "quaternius_outfits_fantasy",
+   "license": "CC0-1.0",
+   "tags": [
+    "character-part",
+    "outfit",
+    "skinned",
+    "rig:quaternius-ue-65",
+    "used-by:tools/art/build_quaternius.py"
+   ]
+  },
+  "model.quaternius_outfits_fantasy.male_ranger_body_belts": {
+   "path": "assets/third_party/quaternius_outfits_fantasy/Male_Ranger_Body_Belts.gltf",
+   "category": "model",
+   "package": "quaternius_outfits_fantasy",
+   "license": "CC0-1.0",
+   "tags": [
+    "character-part",
+    "outfit",
+    "skinned",
+    "rig:quaternius-ue-65",
+    "used-by:tools/art/build_quaternius.py"
+   ]
+  },
+  "model.quaternius_outfits_fantasy.male_ranger_feet_boots": {
+   "path": "assets/third_party/quaternius_outfits_fantasy/Male_Ranger_Feet_Boots.gltf",
+   "category": "model",
+   "package": "quaternius_outfits_fantasy",
+   "license": "CC0-1.0",
+   "tags": [
+    "character-part",
+    "outfit",
+    "skinned",
+    "rig:quaternius-ue-65",
+    "used-by:tools/art/build_quaternius.py"
+   ]
+  },
+  "model.quaternius_outfits_fantasy.male_ranger_feet_kneepads": {
+   "path": "assets/third_party/quaternius_outfits_fantasy/Male_Ranger_Feet_KneePads.gltf",
+   "category": "model",
+   "package": "quaternius_outfits_fantasy",
+   "license": "CC0-1.0",
+   "tags": [
+    "character-part",
+    "outfit",
+    "skinned",
+    "rig:quaternius-ue-65",
+    "used-by:tools/art/build_quaternius.py"
+   ]
+  },
+  "model.quaternius_outfits_fantasy.male_ranger_head_hood": {
+   "path": "assets/third_party/quaternius_outfits_fantasy/Male_Ranger_Head_Hood.gltf",
+   "category": "model",
+   "package": "quaternius_outfits_fantasy",
+   "license": "CC0-1.0",
+   "tags": [
+    "character-part",
+    "outfit",
+    "skinned",
+    "rig:quaternius-ue-65",
+    "used-by:tools/art/build_quaternius.py"
+   ]
+  },
+  "model.quaternius_outfits_fantasy.male_ranger_legs": {
+   "path": "assets/third_party/quaternius_outfits_fantasy/Male_Ranger_Legs.gltf",
+   "category": "model",
+   "package": "quaternius_outfits_fantasy",
+   "license": "CC0-1.0",
+   "tags": [
+    "character-part",
+    "outfit",
+    "skinned",
+    "rig:quaternius-ue-65",
+    "used-by:tools/art/build_quaternius.py"
+   ]
+  },
   "model.quaternius_rpg_items.armor_black": {
    "path": "assets/third_party/quaternius_rpg_items/Armor_Black.glb",
    "category": "model",
@@ -17585,6 +19458,633 @@
     "prop",
     "fire",
     "light"
+   ]
+  },
+  "model.quaternius_village_megakit.balcony_simple_straight": {
+   "path": "assets/third_party/quaternius_village_megakit/Balcony_Simple_Straight.gltf",
+   "category": "model",
+   "package": "quaternius_village_megakit",
+   "license": "CC0-1.0",
+   "tags": [
+    "env",
+    "village",
+    "modular",
+    "prop"
+   ]
+  },
+  "model.quaternius_village_megakit.corner_exteriorwide_wood": {
+   "path": "assets/third_party/quaternius_village_megakit/Corner_ExteriorWide_Wood.gltf",
+   "category": "model",
+   "package": "quaternius_village_megakit",
+   "license": "CC0-1.0",
+   "tags": [
+    "env",
+    "village",
+    "modular",
+    "wall"
+   ]
+  },
+  "model.quaternius_village_megakit.corner_exterior_wood": {
+   "path": "assets/third_party/quaternius_village_megakit/Corner_Exterior_Wood.gltf",
+   "category": "model",
+   "package": "quaternius_village_megakit",
+   "license": "CC0-1.0",
+   "tags": [
+    "env",
+    "village",
+    "modular",
+    "wall"
+   ]
+  },
+  "model.quaternius_village_megakit.door_1_flat": {
+   "path": "assets/third_party/quaternius_village_megakit/Door_1_Flat.gltf",
+   "category": "model",
+   "package": "quaternius_village_megakit",
+   "license": "CC0-1.0",
+   "tags": [
+    "env",
+    "village",
+    "modular",
+    "door"
+   ]
+  },
+  "model.quaternius_village_megakit.door_2_round": {
+   "path": "assets/third_party/quaternius_village_megakit/Door_2_Round.gltf",
+   "category": "model",
+   "package": "quaternius_village_megakit",
+   "license": "CC0-1.0",
+   "tags": [
+    "env",
+    "village",
+    "modular",
+    "door"
+   ]
+  },
+  "model.quaternius_village_megakit.floor_brick": {
+   "path": "assets/third_party/quaternius_village_megakit/Floor_Brick.gltf",
+   "category": "model",
+   "package": "quaternius_village_megakit",
+   "license": "CC0-1.0",
+   "tags": [
+    "env",
+    "village",
+    "modular",
+    "floor"
+   ]
+  },
+  "model.quaternius_village_megakit.floor_unevenbrick": {
+   "path": "assets/third_party/quaternius_village_megakit/Floor_UnevenBrick.gltf",
+   "category": "model",
+   "package": "quaternius_village_megakit",
+   "license": "CC0-1.0",
+   "tags": [
+    "env",
+    "village",
+    "modular",
+    "floor"
+   ]
+  },
+  "model.quaternius_village_megakit.floor_wooddark": {
+   "path": "assets/third_party/quaternius_village_megakit/Floor_WoodDark.gltf",
+   "category": "model",
+   "package": "quaternius_village_megakit",
+   "license": "CC0-1.0",
+   "tags": [
+    "env",
+    "village",
+    "modular",
+    "floor"
+   ]
+  },
+  "model.quaternius_village_megakit.prop_brick1": {
+   "path": "assets/third_party/quaternius_village_megakit/Prop_Brick1.gltf",
+   "category": "model",
+   "package": "quaternius_village_megakit",
+   "license": "CC0-1.0",
+   "tags": [
+    "env",
+    "village",
+    "modular",
+    "prop"
+   ]
+  },
+  "model.quaternius_village_megakit.prop_brick2": {
+   "path": "assets/third_party/quaternius_village_megakit/Prop_Brick2.gltf",
+   "category": "model",
+   "package": "quaternius_village_megakit",
+   "license": "CC0-1.0",
+   "tags": [
+    "env",
+    "village",
+    "modular",
+    "prop"
+   ]
+  },
+  "model.quaternius_village_megakit.prop_chimney": {
+   "path": "assets/third_party/quaternius_village_megakit/Prop_Chimney.gltf",
+   "category": "model",
+   "package": "quaternius_village_megakit",
+   "license": "CC0-1.0",
+   "tags": [
+    "env",
+    "village",
+    "modular",
+    "prop"
+   ]
+  },
+  "model.quaternius_village_megakit.prop_chimney2": {
+   "path": "assets/third_party/quaternius_village_megakit/Prop_Chimney2.gltf",
+   "category": "model",
+   "package": "quaternius_village_megakit",
+   "license": "CC0-1.0",
+   "tags": [
+    "env",
+    "village",
+    "modular",
+    "prop"
+   ]
+  },
+  "model.quaternius_village_megakit.prop_crate": {
+   "path": "assets/third_party/quaternius_village_megakit/Prop_Crate.gltf",
+   "category": "model",
+   "package": "quaternius_village_megakit",
+   "license": "CC0-1.0",
+   "tags": [
+    "env",
+    "village",
+    "modular",
+    "prop"
+   ]
+  },
+  "model.quaternius_village_megakit.prop_exteriorborder_corner": {
+   "path": "assets/third_party/quaternius_village_megakit/Prop_ExteriorBorder_Corner.gltf",
+   "category": "model",
+   "package": "quaternius_village_megakit",
+   "license": "CC0-1.0",
+   "tags": [
+    "env",
+    "village",
+    "modular",
+    "prop"
+   ]
+  },
+  "model.quaternius_village_megakit.prop_exteriorborder_straight1": {
+   "path": "assets/third_party/quaternius_village_megakit/Prop_ExteriorBorder_Straight1.gltf",
+   "category": "model",
+   "package": "quaternius_village_megakit",
+   "license": "CC0-1.0",
+   "tags": [
+    "env",
+    "village",
+    "modular",
+    "prop"
+   ]
+  },
+  "model.quaternius_village_megakit.prop_exteriorborder_straight2": {
+   "path": "assets/third_party/quaternius_village_megakit/Prop_ExteriorBorder_Straight2.gltf",
+   "category": "model",
+   "package": "quaternius_village_megakit",
+   "license": "CC0-1.0",
+   "tags": [
+    "env",
+    "village",
+    "modular",
+    "prop"
+   ]
+  },
+  "model.quaternius_village_megakit.prop_support": {
+   "path": "assets/third_party/quaternius_village_megakit/Prop_Support.gltf",
+   "category": "model",
+   "package": "quaternius_village_megakit",
+   "license": "CC0-1.0",
+   "tags": [
+    "env",
+    "village",
+    "modular",
+    "prop"
+   ]
+  },
+  "model.quaternius_village_megakit.prop_vine1": {
+   "path": "assets/third_party/quaternius_village_megakit/Prop_Vine1.gltf",
+   "category": "model",
+   "package": "quaternius_village_megakit",
+   "license": "CC0-1.0",
+   "tags": [
+    "env",
+    "village",
+    "modular",
+    "prop"
+   ]
+  },
+  "model.quaternius_village_megakit.prop_vine2": {
+   "path": "assets/third_party/quaternius_village_megakit/Prop_Vine2.gltf",
+   "category": "model",
+   "package": "quaternius_village_megakit",
+   "license": "CC0-1.0",
+   "tags": [
+    "env",
+    "village",
+    "modular",
+    "prop"
+   ]
+  },
+  "model.quaternius_village_megakit.prop_wagon": {
+   "path": "assets/third_party/quaternius_village_megakit/Prop_Wagon.gltf",
+   "category": "model",
+   "package": "quaternius_village_megakit",
+   "license": "CC0-1.0",
+   "tags": [
+    "env",
+    "village",
+    "modular",
+    "prop"
+   ]
+  },
+  "model.quaternius_village_megakit.prop_woodenfence_extension1": {
+   "path": "assets/third_party/quaternius_village_megakit/Prop_WoodenFence_Extension1.gltf",
+   "category": "model",
+   "package": "quaternius_village_megakit",
+   "license": "CC0-1.0",
+   "tags": [
+    "env",
+    "village",
+    "modular",
+    "fence",
+    "prop"
+   ]
+  },
+  "model.quaternius_village_megakit.prop_woodenfence_extension2": {
+   "path": "assets/third_party/quaternius_village_megakit/Prop_WoodenFence_Extension2.gltf",
+   "category": "model",
+   "package": "quaternius_village_megakit",
+   "license": "CC0-1.0",
+   "tags": [
+    "env",
+    "village",
+    "modular",
+    "fence",
+    "prop"
+   ]
+  },
+  "model.quaternius_village_megakit.prop_woodenfence_single": {
+   "path": "assets/third_party/quaternius_village_megakit/Prop_WoodenFence_Single.gltf",
+   "category": "model",
+   "package": "quaternius_village_megakit",
+   "license": "CC0-1.0",
+   "tags": [
+    "env",
+    "village",
+    "modular",
+    "fence",
+    "prop"
+   ]
+  },
+  "model.quaternius_village_megakit.roof_front_brick4": {
+   "path": "assets/third_party/quaternius_village_megakit/Roof_Front_Brick4.gltf",
+   "category": "model",
+   "package": "quaternius_village_megakit",
+   "license": "CC0-1.0",
+   "tags": [
+    "env",
+    "village",
+    "modular",
+    "roof"
+   ]
+  },
+  "model.quaternius_village_megakit.roof_front_brick6": {
+   "path": "assets/third_party/quaternius_village_megakit/Roof_Front_Brick6.gltf",
+   "category": "model",
+   "package": "quaternius_village_megakit",
+   "license": "CC0-1.0",
+   "tags": [
+    "env",
+    "village",
+    "modular",
+    "roof"
+   ]
+  },
+  "model.quaternius_village_megakit.roof_front_brick8": {
+   "path": "assets/third_party/quaternius_village_megakit/Roof_Front_Brick8.gltf",
+   "category": "model",
+   "package": "quaternius_village_megakit",
+   "license": "CC0-1.0",
+   "tags": [
+    "env",
+    "village",
+    "modular",
+    "roof"
+   ]
+  },
+  "model.quaternius_village_megakit.roof_log": {
+   "path": "assets/third_party/quaternius_village_megakit/Roof_Log.gltf",
+   "category": "model",
+   "package": "quaternius_village_megakit",
+   "license": "CC0-1.0",
+   "tags": [
+    "env",
+    "village",
+    "modular",
+    "roof"
+   ]
+  },
+  "model.quaternius_village_megakit.roof_roundtiles_4x4": {
+   "path": "assets/third_party/quaternius_village_megakit/Roof_RoundTiles_4x4.gltf",
+   "category": "model",
+   "package": "quaternius_village_megakit",
+   "license": "CC0-1.0",
+   "tags": [
+    "env",
+    "village",
+    "modular",
+    "roof"
+   ]
+  },
+  "model.quaternius_village_megakit.roof_roundtiles_6x10": {
+   "path": "assets/third_party/quaternius_village_megakit/Roof_RoundTiles_6x10.gltf",
+   "category": "model",
+   "package": "quaternius_village_megakit",
+   "license": "CC0-1.0",
+   "tags": [
+    "env",
+    "village",
+    "modular",
+    "roof"
+   ]
+  },
+  "model.quaternius_village_megakit.roof_roundtiles_6x4": {
+   "path": "assets/third_party/quaternius_village_megakit/Roof_RoundTiles_6x4.gltf",
+   "category": "model",
+   "package": "quaternius_village_megakit",
+   "license": "CC0-1.0",
+   "tags": [
+    "env",
+    "village",
+    "modular",
+    "roof"
+   ]
+  },
+  "model.quaternius_village_megakit.roof_roundtiles_6x6": {
+   "path": "assets/third_party/quaternius_village_megakit/Roof_RoundTiles_6x6.gltf",
+   "category": "model",
+   "package": "quaternius_village_megakit",
+   "license": "CC0-1.0",
+   "tags": [
+    "env",
+    "village",
+    "modular",
+    "roof"
+   ]
+  },
+  "model.quaternius_village_megakit.roof_roundtiles_6x8": {
+   "path": "assets/third_party/quaternius_village_megakit/Roof_RoundTiles_6x8.gltf",
+   "category": "model",
+   "package": "quaternius_village_megakit",
+   "license": "CC0-1.0",
+   "tags": [
+    "env",
+    "village",
+    "modular",
+    "roof"
+   ]
+  },
+  "model.quaternius_village_megakit.roof_roundtiles_8x8": {
+   "path": "assets/third_party/quaternius_village_megakit/Roof_RoundTiles_8x8.gltf",
+   "category": "model",
+   "package": "quaternius_village_megakit",
+   "license": "CC0-1.0",
+   "tags": [
+    "env",
+    "village",
+    "modular",
+    "roof"
+   ]
+  },
+  "model.quaternius_village_megakit.roof_wooden_2x1": {
+   "path": "assets/third_party/quaternius_village_megakit/Roof_Wooden_2x1.gltf",
+   "category": "model",
+   "package": "quaternius_village_megakit",
+   "license": "CC0-1.0",
+   "tags": [
+    "env",
+    "village",
+    "modular",
+    "roof"
+   ]
+  },
+  "model.quaternius_village_megakit.stairs_exterior_nofirststep": {
+   "path": "assets/third_party/quaternius_village_megakit/Stairs_Exterior_NoFirstStep.gltf",
+   "category": "model",
+   "package": "quaternius_village_megakit",
+   "license": "CC0-1.0",
+   "tags": [
+    "env",
+    "village",
+    "modular",
+    "prop"
+   ]
+  },
+  "model.quaternius_village_megakit.stairs_exterior_straight": {
+   "path": "assets/third_party/quaternius_village_megakit/Stairs_Exterior_Straight.gltf",
+   "category": "model",
+   "package": "quaternius_village_megakit",
+   "license": "CC0-1.0",
+   "tags": [
+    "env",
+    "village",
+    "modular",
+    "prop"
+   ]
+  },
+  "model.quaternius_village_megakit.wall_arch": {
+   "path": "assets/third_party/quaternius_village_megakit/Wall_Arch.gltf",
+   "category": "model",
+   "package": "quaternius_village_megakit",
+   "license": "CC0-1.0",
+   "tags": [
+    "env",
+    "village",
+    "modular",
+    "wall"
+   ]
+  },
+  "model.quaternius_village_megakit.wall_plaster_door_flat": {
+   "path": "assets/third_party/quaternius_village_megakit/Wall_Plaster_Door_Flat.gltf",
+   "category": "model",
+   "package": "quaternius_village_megakit",
+   "license": "CC0-1.0",
+   "tags": [
+    "env",
+    "village",
+    "modular",
+    "wall"
+   ]
+  },
+  "model.quaternius_village_megakit.wall_plaster_door_round": {
+   "path": "assets/third_party/quaternius_village_megakit/Wall_Plaster_Door_Round.gltf",
+   "category": "model",
+   "package": "quaternius_village_megakit",
+   "license": "CC0-1.0",
+   "tags": [
+    "env",
+    "village",
+    "modular",
+    "wall"
+   ]
+  },
+  "model.quaternius_village_megakit.wall_plaster_straight": {
+   "path": "assets/third_party/quaternius_village_megakit/Wall_Plaster_Straight.gltf",
+   "category": "model",
+   "package": "quaternius_village_megakit",
+   "license": "CC0-1.0",
+   "tags": [
+    "env",
+    "village",
+    "modular",
+    "wall"
+   ]
+  },
+  "model.quaternius_village_megakit.wall_plaster_straight_base": {
+   "path": "assets/third_party/quaternius_village_megakit/Wall_Plaster_Straight_Base.gltf",
+   "category": "model",
+   "package": "quaternius_village_megakit",
+   "license": "CC0-1.0",
+   "tags": [
+    "env",
+    "village",
+    "modular",
+    "wall"
+   ]
+  },
+  "model.quaternius_village_megakit.wall_plaster_window_thin_round": {
+   "path": "assets/third_party/quaternius_village_megakit/Wall_Plaster_Window_Thin_Round.gltf",
+   "category": "model",
+   "package": "quaternius_village_megakit",
+   "license": "CC0-1.0",
+   "tags": [
+    "env",
+    "village",
+    "modular",
+    "wall"
+   ]
+  },
+  "model.quaternius_village_megakit.wall_plaster_window_wide_flat": {
+   "path": "assets/third_party/quaternius_village_megakit/Wall_Plaster_Window_Wide_Flat.gltf",
+   "category": "model",
+   "package": "quaternius_village_megakit",
+   "license": "CC0-1.0",
+   "tags": [
+    "env",
+    "village",
+    "modular",
+    "wall"
+   ]
+  },
+  "model.quaternius_village_megakit.wall_plaster_woodgrid": {
+   "path": "assets/third_party/quaternius_village_megakit/Wall_Plaster_WoodGrid.gltf",
+   "category": "model",
+   "package": "quaternius_village_megakit",
+   "license": "CC0-1.0",
+   "tags": [
+    "env",
+    "village",
+    "modular",
+    "wall"
+   ]
+  },
+  "model.quaternius_village_megakit.wall_unevenbrick_door_round": {
+   "path": "assets/third_party/quaternius_village_megakit/Wall_UnevenBrick_Door_Round.gltf",
+   "category": "model",
+   "package": "quaternius_village_megakit",
+   "license": "CC0-1.0",
+   "tags": [
+    "env",
+    "village",
+    "modular",
+    "wall"
+   ]
+  },
+  "model.quaternius_village_megakit.wall_unevenbrick_straight": {
+   "path": "assets/third_party/quaternius_village_megakit/Wall_UnevenBrick_Straight.gltf",
+   "category": "model",
+   "package": "quaternius_village_megakit",
+   "license": "CC0-1.0",
+   "tags": [
+    "env",
+    "village",
+    "modular",
+    "wall"
+   ]
+  },
+  "model.quaternius_village_megakit.wall_unevenbrick_window_thin_round": {
+   "path": "assets/third_party/quaternius_village_megakit/Wall_UnevenBrick_Window_Thin_Round.gltf",
+   "category": "model",
+   "package": "quaternius_village_megakit",
+   "license": "CC0-1.0",
+   "tags": [
+    "env",
+    "village",
+    "modular",
+    "wall"
+   ]
+  },
+  "model.quaternius_village_megakit.wall_unevenbrick_window_wide_round": {
+   "path": "assets/third_party/quaternius_village_megakit/Wall_UnevenBrick_Window_Wide_Round.gltf",
+   "category": "model",
+   "package": "quaternius_village_megakit",
+   "license": "CC0-1.0",
+   "tags": [
+    "env",
+    "village",
+    "modular",
+    "wall"
+   ]
+  },
+  "model.quaternius_village_megakit.windowshutters_thin_round_closed": {
+   "path": "assets/third_party/quaternius_village_megakit/WindowShutters_Thin_Round_Closed.gltf",
+   "category": "model",
+   "package": "quaternius_village_megakit",
+   "license": "CC0-1.0",
+   "tags": [
+    "env",
+    "village",
+    "modular",
+    "window"
+   ]
+  },
+  "model.quaternius_village_megakit.windowshutters_wide_flat_open": {
+   "path": "assets/third_party/quaternius_village_megakit/WindowShutters_Wide_Flat_Open.gltf",
+   "category": "model",
+   "package": "quaternius_village_megakit",
+   "license": "CC0-1.0",
+   "tags": [
+    "env",
+    "village",
+    "modular",
+    "window"
+   ]
+  },
+  "model.quaternius_village_megakit.window_thin_round1": {
+   "path": "assets/third_party/quaternius_village_megakit/Window_Thin_Round1.gltf",
+   "category": "model",
+   "package": "quaternius_village_megakit",
+   "license": "CC0-1.0",
+   "tags": [
+    "env",
+    "village",
+    "modular",
+    "window"
+   ]
+  },
+  "model.quaternius_village_megakit.window_wide_flat1": {
+   "path": "assets/third_party/quaternius_village_megakit/Window_Wide_Flat1.gltf",
+   "category": "model",
+   "package": "quaternius_village_megakit",
+   "license": "CC0-1.0",
+   "tags": [
+    "env",
+    "village",
+    "modular",
+    "window"
    ]
   }
  }

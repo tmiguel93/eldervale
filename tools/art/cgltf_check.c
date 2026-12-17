@@ -1,6 +1,6 @@
 // Valida um GLB de personagem usando cgltf (a mesma lib do native/ do Eldervale).
 // Build: gcc -O2 -o cgltf_check tools/art/cgltf_check.c -lm -I<dir com cgltf.h v1.15>
-// Uso:   cgltf_check personagem.glb [--min-clips N] [--min-joints N]
+// Uso:   cgltf_check personagem.glb [--min-clips N] [--min-joints N] [--max-tris N]   (--min-clips 0 = LOD sem animacao)
 #define CGLTF_IMPLEMENTATION
 #include "cgltf.h"
 #include <stdio.h>
@@ -13,10 +13,11 @@ static int fail = 0;
 
 int main(int argc, char **argv) {
   if (argc < 2) { fprintf(stderr, "uso: %s arquivo.glb [--min-clips N] [--min-joints N]\n", argv[0]); return 2; }
-  int min_clips = 9, min_joints = 40;
+  int min_clips = 9, min_joints = 40, max_tris = 0;
   for (int i = 2; i + 1 < argc; i += 2) {
     if (!strcmp(argv[i], "--min-clips")) min_clips = atoi(argv[i + 1]);
     if (!strcmp(argv[i], "--min-joints")) min_joints = atoi(argv[i + 1]);
+    if (!strcmp(argv[i], "--max-tris")) max_tris = atoi(argv[i + 1]);
   }
   cgltf_options opt; memset(&opt, 0, sizeof opt);
   cgltf_data *d = NULL;
@@ -80,10 +81,12 @@ int main(int argc, char **argv) {
   }
   printf("animacoes=%zu\n", d->animations_count);
   CHECK((int)d->animations_count >= min_clips, "clipes=%zu < %d", d->animations_count, min_clips);
+  if (max_tris) CHECK((int)tris <= max_tris, "triangulos=%zu > %d", tris, max_tris);
   const char *need_clip[] = {"idle", "walk", "run", "attack1", "attack2", "cast", "hit", "death", "dodge"};
   for (size_t i = 0; i < sizeof need_clip / sizeof *need_clip; i++) {
     int found = 0;
     for (size_t a = 0; a < d->animations_count; a++) if (d->animations[a].name && !strcmp(d->animations[a].name, need_clip[i])) found = 1;
+    if (min_clips == 0) continue;
     CHECK(found, "clipe obrigatorio ausente: %s", need_clip[i]);
   }
   for (size_t a = 0; a < d->animations_count; a++) {
